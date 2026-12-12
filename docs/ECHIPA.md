@@ -108,6 +108,9 @@ Pozele cu `quality` sub aproximativ 0.3 sunt neclare: marchează-le.
 
 `/match`, `/classify`, `/texts`, indexarea arhivei, publicarea serviciului, calibrarea pragului.
 
+Textele amuzante sunt în `web/src/lib/textTemplates.ts`, grupate pe situații. Oricine le poate
+schimba; regulile sunt la începutul fișierului.
+
 ---
 
 ## E aplicație de telefon
