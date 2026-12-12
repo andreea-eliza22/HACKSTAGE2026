@@ -1,0 +1,41 @@
+# Ce am folosit
+
+Cerut de regulamentul HACKSTAGE 2026, Art. 5.2. Fiecare completează partea lui pe măsură ce lucrează.
+
+## Unelte AI
+
+| Unealtă | La ce |
+|---|---|
+| Claude Code (Anthropic) | scrierea codului, vezi mai jos |
+| Claude Haiku 5.5 prin Anthropic API | în aplicație: textele amuzante și tema pozelor fără oameni |
+
+## Ce a fost generat sau asistat de AI
+
+| Parte | Cum |
+|---|---|
+| Ideea și planul tehnic | _de completat_ |
+| Scheletul proiectului, datele și imaginile de probă, documentația | generate cu Claude Code, după planul echipei |
+| `ai-service/`, `web/src/lib/api.ts` (P1) | generate cu Claude Code, după planul echipei |
+| Date, statistici, onboarding (P2) | _de completat_ |
+| Slide-urile și integrarea (P3) | _de completat_ |
+
+## Biblioteci și modele
+
+| Ce | Licență |
+|---|---|
+| Next.js, React, Tailwind CSS, Zustand, Turf.js, exifr | MIT |
+| Remotion | [licența Remotion](https://remotion.dev/license), gratuită pentru echipe mici |
+| OpenCV | Apache-2.0 |
+| FastAPI, Anthropic SDK pentru Python | MIT |
+| NumPy, Uvicorn | BSD-3-Clause |
+| YuNet, detectarea fețelor (`opencv_zoo`) | MIT |
+| SFace, recunoașterea fețelor (`opencv_zoo`) | Apache-2.0 |
+| Fonturile Bricolage Grotesque și Inter | OFL |
+
+## Date
+
+| Ce | De unde |
+|---|---|
+| Arhiva de poze și clipuri | _de completat de P2: cine a făcut-o și cine apare în ea, cu acordul fiecăruia_ |
+| Traseele GPS | simulate; aplicația le etichetează „date simulate” |
+| Muzica | _de completat de P3: piesa, autorul, licența_ |

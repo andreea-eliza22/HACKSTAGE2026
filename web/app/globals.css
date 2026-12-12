@@ -1,0 +1,23 @@
+/* Proprietar: P3. Tema vizuală. Culorile devin clase Tailwind: bg-jar, text-hartie etc. */
+@import "tailwindcss";
+
+@theme {
+  --color-noapte: #0b0a12;
+  --color-hartie: #f5f1ea;
+  --color-jar: #ff5a36;
+  --color-amurg: #ff3d8b;
+  --color-sodiu: #ffb23f;
+  --color-ultraviolet: #6c4bff;
+}
+
+/* inline: fonturile vin din next/font, pe <html>. Clase: font-display, font-sans. */
+@theme inline {
+  --font-display: var(--font-bricolage);
+  --font-sans: var(--font-inter);
+}
+
+body {
+  background: var(--color-noapte);
+  color: var(--color-hartie);
+  font-family: var(--font-inter), sans-serif;
+}

@@ -1,0 +1,24 @@
+# Chei
+.env*
+!.env.example
+
+# Poze, clipuri și tot ce ține de fețe. Repo-ul e public: nu ajung niciodată aici.
+/archive/*
+!/archive/metadata.json
+!/archive/README.md
+/ai-service/data/*
+!/ai-service/data/.gitkeep
+*.jpg
+*.jpeg
+*.heic
+*.mp4
+*.mov
+
+# Modelele se descarcă cu ai-service/scripts/download_models.py
+*.onnx
+
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
