@@ -49,7 +49,7 @@ export default function ConsentPage() {
               className="mt-1 h-5 w-5 accent-[#FF5A36]"
             />
             <span className="text-sm leading-relaxed">
-              Sunt de acord ca pozele pe care le încarc și statisticile mele să fie folosite pentru Wrapped. Pozele fără fețe și statisticile, fără numele meu, pot fi trimise la Claude (AI).
+              Sunt de acord ca pozele pe care le încarc și statisticile mele să fie folosite pentru Wrapped.
             </span>
           </label>
         </div>

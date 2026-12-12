@@ -3,12 +3,14 @@
     python scripts/build_index.py            doar ce e nou față de indexul existent
     python scripts/build_index.py --full     totul, de la zero
 
-Citește ../archive/metadata.json și scrie data/face_index.npz.
+Citește ../archive/metadata.json și scrie data/face_index.npz și data/FACE_INDEX_URL.txt (același
+index ca text, de lipit în setările serverului).
 """
 
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import sys
 import tempfile
@@ -113,6 +115,10 @@ def main() -> int:
         {i: m for i, m in metadata.items() if i not in failed},
     )
     index.save()
+    text = base64.b64encode(INDEX_FILE.read_bytes()).decode()
+    INDEX_FILE.with_name("FACE_INDEX_URL.txt").write_text(
+        f"data:application/octet-stream;base64,{text}", encoding="ascii"
+    )
     print(
         f"{len(refs)} fețe din {index.count('photo')} poze și {index.count('video')} clipuri, "
         f"în {time.perf_counter() - started:.0f} s. Neindexate: {len(failed)}"

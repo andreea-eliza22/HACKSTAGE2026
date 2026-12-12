@@ -7,7 +7,7 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2. Fiecare completează partea lui 
 | Unealtă | La ce |
 |---|---|
 | Claude Code (Anthropic) | scrierea codului, vezi mai jos |
-| Claude Haiku 5.5 prin Anthropic API | în aplicație: textele amuzante și tema pozelor fără oameni |
+| YuNet și SFace, rulate pe serverul nostru | în aplicație: găsirea omului în arhivă după selfie |
 
 ## Ce a fost generat sau asistat de AI
 

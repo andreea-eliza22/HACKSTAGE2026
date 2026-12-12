@@ -31,7 +31,7 @@ ALLOWED_ORIGINS = os.environ.get(
 def load_index() -> FaceIndex:
     """
     Indexul conține amprentele fețelor, deci nu stă în Git și nici în imaginea Docker.
-    Pe server vine de la FACE_INDEX_URL, un link privat (semnat) din Supabase.
+    Pe server vine din FACE_INDEX_URL: indexul ca text (data: URL) sau un link privat.
     """
     if url := os.environ.get("FACE_INDEX_URL"):
         INDEX_FILE.parent.mkdir(parents=True, exist_ok=True)
