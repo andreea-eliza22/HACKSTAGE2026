@@ -86,9 +86,12 @@ are nevoie de poze în care oamenii se văd din față.
 **Înainte de demo:** planul gratuit oprește serviciul după 15 minute fără cereri și îi ia cam un
 minut să pornească. Deschide `/health` cu câteva minute înainte.
 
-Planul gratuit are 512 MB de memorie și o zecime de procesor. Măsurat local, serviciul ajunge la cel
-mult 430 MB și consumă 0,2 secunde de procesor pe selfie. Dacă e prea lent, planul următor costă 7 $
-pe lună. Hugging Face Spaces are mai multe resurse, dar pentru Docker cere abonament PRO (9 $ pe lună).
+**După o modificare de cod:** la un repo public legat prin adresă, Render nu se actualizează singur.
+Apasă **Manual Deploy** în pagina serviciului.
+
+Planul gratuit are 512 MB de memorie și o zecime de procesor. Măsurat pe serviciul publicat: 3–4
+secunde pentru un selfie, 7 secunde pentru 5 poze, 22 de secunde pentru 15. Dacă e prea lent, planul
+următor costă 7 $ pe lună. Hugging Face Spaces are mai multe resurse, dar pentru Docker cere abonament PRO (9 $ pe lună).
 
 La un index nou: înlocuiește fișierul în bucket și repornește serviciul. Site-urile de pe
 `*.vercel.app` și `localhost` au acces; pentru alt domeniu, setează `ALLOWED_ORIGIN_REGEX`.
