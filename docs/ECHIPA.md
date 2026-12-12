@@ -110,6 +110,25 @@ Pozele cu `quality` sub aproximativ 0.3 sunt neclare: marchează-le.
 
 ---
 
+## E aplicație de telefon
+
+Site-ul se instalează pe telefon (PWA): iconiță pe ecranul principal și ecran complet. Același cod
+merge pe Android și iPhone, fără magazin de aplicații. Setările sunt în `web/app/manifest.ts`,
+butonul de instalare în `web/src/components/InstallBar.tsx`.
+
+Când faceți ecrane noi, țineți cont că în aplicație nu există bara browserului:
+
+- Fiecare ecran are propriul buton „Înapoi”; pe iPhone nu există altul.
+- Pentru înălțimea întregului ecran folosiți `var(--app-height)`, nu `100vh`: altfel conținutul
+  intră sub cameră sau sub bara de jos.
+- Câmpurile de text au cel puțin 16 px, altfel iPhone-ul mărește pagina când scrii.
+- Selfie-ul deschide direct camera din față cu
+  `<input type="file" accept="image/*" capture="user" />`.
+
+Instalarea merge doar pe adresa publică, cu `https`, nu de pe `localhost` pe telefon.
+
+---
+
 ## Git, pe scurt
 
 Salvezi munca la fiecare 30–60 de minute:
