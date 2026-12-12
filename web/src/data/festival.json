@@ -6,7 +6,7 @@
     { "id": "main", "name": "Main Stage" },
     { "id": "code", "name": "Zona de cod" },
     { "id": "food", "name": "Food Court" },
-    { "id": "chill", "name": "Chill" },
+    { "id": "chill", "name": "Second Stage" },
     { "id": "entrance", "name": "Intrarea" }
   ],
   "colors": {

@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import festival from "@/data/festival.json";
 import { getVisits, localIso, useTrack } from "@/lib/track";
+import { VenueMap } from "./VenueMap";
+import { zones } from "./venue";
 
 const GPS_SILENT_MS = 60_000;
 
@@ -146,23 +147,27 @@ export function TrackRecorder() {
         <>
           <p role="status">{active ? gpsStatus : "Înregistrarea e oprită."}</p>
 
-          <ul className="flex-1 space-y-3">
-            {festival.stages.map(({ id, name }) => (
+          <VenueMap track={track} currentZone={currentZone} live={active} />
+
+          <ul className="grid flex-1 auto-rows-min grid-cols-2 gap-3">
+            {zones.map(({ id, name }) => (
               <li key={id}>
                 <button
                   onClick={() => track.checkIn(currentZone === id ? null : id)}
                   disabled={!active}
                   aria-pressed={currentZone === id}
-                  className={`flex min-h-16 w-full items-center justify-between gap-4 border-2 px-4 text-left font-display text-xl font-bold ${
+                  className={`flex min-h-18 w-full flex-col justify-center border-2 px-4 py-2 text-left font-display text-lg leading-tight font-bold ${
                     currentZone === id
                       ? "border-sodiu bg-sodiu text-noapte"
                       : "border-hartie/30 text-hartie"
                   }`}
                 >
                   <span>{name}</span>
-                  <span className="shrink-0 tabular-nums">
-                    {msByZone.has(id) ? formatDuration(msByZone.get(id) ?? 0) : ""}
-                  </span>
+                  {msByZone.has(id) && (
+                    <span className="text-base tabular-nums">
+                      {formatDuration(msByZone.get(id) ?? 0)}
+                    </span>
+                  )}
                 </button>
               </li>
             ))}
