@@ -7,7 +7,7 @@ import { useSessionStore } from "@/lib/session";
 
 export default function SelfiePage() {
   const router = useRouter();
-  const { selfiePreviewUrl, setSelfieResult } = useSessionStore();
+  const { selfiePreviewUrl, matchedPhotos, setSelfieResult } = useSessionStore();
   const [preview, setPreview] = useState<string | null>(selfiePreviewUrl);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -18,15 +18,19 @@ export default function SelfiePage() {
 
     const url = URL.createObjectURL(file);
     setPreview(url);
+    setError(null);
     setLoading(true);
     setError(null);
 
     try {
-      setSelfieResult(url, await matchSelfie(file));
-    } catch (e) {
-      if (!(e instanceof ApiError)) throw e;
-      setSelfieResult(url, []);
-      setError(e.message);
+      const matches = await matchSelfie(file);
+      setSelfieResult(url, matches);
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : "Nu am putut procesa selfie-ul. Încearcă din nou."
+      );
     } finally {
       setLoading(false);
     }
@@ -73,9 +77,16 @@ export default function SelfiePage() {
               Căutăm pozele tale în arhivă...
             </p>
           )}
+
           {error && (
-            <p role="alert" className="mt-4 text-sm text-[#FFB23F]">
+            <p className="mt-4 text-sm text-center text-[#FF5A36] bg-[#FF5A36]/10 px-4 py-2 rounded-xl">
               {error}
+            </p>
+          )}
+
+          {!loading && !error && preview && (
+            <p className="mt-4 text-sm text-emerald-400">
+              Am găsit {matchedPhotos.length} apariții în arhivă!
             </p>
           )}
         </div>
@@ -84,7 +95,7 @@ export default function SelfiePage() {
       <div className="space-y-3 pt-6">
         <button
           onClick={() => router.push("/start/artists")}
-          disabled={!preview || loading}
+          disabled={!preview || loading || !!error}
           className="w-full py-4 rounded-2xl font-bold text-base bg-gradient-to-r from-[#FF5A36] to-[#FF3D8B] disabled:opacity-40 active:scale-[0.98] transition"
         >
           Continuă →
