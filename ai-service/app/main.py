@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from . import claude, texts
 from .classify import classify
-from .faces import INDEX_FILE, FaceEngine, FaceIndex, SelfieError, decode
+from .faces import INDEX_FILE, FaceEngine, FaceIndex, SelfieError, decode, fit
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("crowdr")
@@ -22,6 +22,7 @@ log = logging.getLogger("crowdr")
 MATCH_THRESHOLD = float(os.environ.get("MATCH_THRESHOLD", "0.42"))
 MAX_FILES = 20
 MAX_BYTES = 8 * 1024 * 1024
+MAX_SIDE = 1280  # site-ul trimite oricum poze mici; așa nu umplem memoria nici dacă nu o face
 ALLOWED_ORIGINS = os.environ.get(
     "ALLOWED_ORIGIN_REGEX", r"https://[\w-]+\.vercel\.app|http://localhost:\d+"
 )
@@ -67,7 +68,7 @@ def read_image(file: UploadFile):
     image = decode(data) if len(data) <= MAX_BYTES else None
     if image is None:
         raise HTTPException(422, {"code": "bad_image"})
-    return image
+    return fit(image, MAX_SIDE)[0]
 
 
 # Rutele sunt `def`, nu `async def`: FastAPI le rulează pe fire separate, deci o căutare

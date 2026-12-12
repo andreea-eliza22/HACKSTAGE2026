@@ -66,12 +66,29 @@ are nevoie de poze în care oamenii se văd din față.
 ## Publicare
 
 1. Încarcă `data/face_index.npz` într-un bucket **privat** din Supabase și creează un link semnat.
-2. Creează serviciul:
-   - **Render**: New Web Service din repo, Root Directory `ai-service`, Docker.
-   - **Hugging Face**: un Space de tip Docker, cu conținutul din `ai-service/`.
-3. Secrete: `ANTHROPIC_API_KEY` și `FACE_INDEX_URL` (linkul semnat).
+   Dă-i o valabilitate de cel puțin o săptămână: serviciul îl citește la fiecare pornire.
+2. Pe [Render](https://dashboard.render.com): **New → Web Service → Public Git Repository**, cu
+   adresa repo-ului, apoi:
+
+   | Câmp | Valoare |
+   |---|---|
+   | Branch | `main` (sau `p1-ai`, până la merge) |
+   | Root Directory | `ai-service` |
+   | Language | Docker |
+   | Region | Frankfurt |
+   | Plan | Free |
+   | Health Check Path | `/health` |
+
+3. Variabile de mediu: `ANTHROPIC_API_KEY` și `FACE_INDEX_URL` (linkul semnat).
 4. Verifică `/health`: `indexed_faces` mai mare ca 0 și `ai: true`.
 5. Pe Vercel: `NEXT_PUBLIC_AI_URL` = adresa serviciului, `NEXT_PUBLIC_USE_MOCKS` = `false`.
+
+**Înainte de demo:** planul gratuit oprește serviciul după 15 minute fără cereri și îi ia cam un
+minut să pornească. Deschide `/health` cu câteva minute înainte.
+
+Planul gratuit are 512 MB de memorie și o zecime de procesor. Măsurat local, serviciul ajunge la cel
+mult 430 MB și consumă 0,2 secunde de procesor pe selfie. Dacă e prea lent, planul următor costă 7 $
+pe lună. Hugging Face Spaces are mai multe resurse, dar pentru Docker cere abonament PRO (9 $ pe lună).
 
 La un index nou: înlocuiește fișierul în bucket și repornește serviciul. Site-urile de pe
 `*.vercel.app` și `localhost` au acces; pentru alt domeniu, setează `ALLOWED_ORIGIN_REGEX`.

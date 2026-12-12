@@ -18,6 +18,10 @@ INDEX_FILE = ROOT / "data" / "face_index.npz"
 # YuNet vede bine fețele între ~10 și ~300 px. O rulăm la două mărimi: cea mare pentru
 # fețele din mulțime, cea mică pentru cele care umplu cadrul (selfie-uri, prim-planuri).
 SCALES = (1280, 480)
+# Modelele sunt mici: pe mai multe fire durează la fel, dar consumă de câteva ori mai mult
+# procesor, iar pe un server gratuit procesorul e cel care ne limitează.
+cv2.setNumThreads(1)
+
 SURE = 0.8  # scorul de la care credem că e o față
 MAYBE = 0.5  # pragul precaut: „s-ar putea să fie o față”
 
