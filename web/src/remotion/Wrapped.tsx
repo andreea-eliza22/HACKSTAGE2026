@@ -2,7 +2,7 @@
 // Fundalul din puncte stă pe loc tot video-ul; slide-urile vin și pleacă peste el.
 import type { ComponentType } from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
-import { DotField } from "@/components/scena/DotField";
+import { DotField, smooth } from "@/components/scena/DotField";
 import { COVER, LightBurst, REVEAL } from "./components/LightBurst";
 import type { SlideId, WrappedData, WrappedStats, ZoneStat } from "@/types/wrapped";
 import { useRatios } from "./layout";
@@ -20,6 +20,10 @@ import { INK } from "./theme";
 export const FPS = 30;
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
+
+const PITCH = 27; // distanța dintre bulinele din fundal
+/** Cu câte secunde o iau înainte luminile într-o trecere: cam o tură întreagă, apoi merg iar încet. */
+const RUSH = 11;
 
 type SlideDef = {
   id: SlideId;
@@ -63,24 +67,30 @@ export function getDuration(data: WrappedData) {
   return last.from + last.duration;
 }
 
+/** Timpul luminilor, în secunde: curge normal pe slide-uri și fuge în treceri, fără salturi. */
+function getLightTime(frame: number, cuts: number[]) {
+  return cuts.reduce((t, cut) => t + RUSH * smooth((frame - cut + COVER) / (COVER + REVEAL)), frame / FPS);
+}
+
 export function Wrapped(data: WrappedData) {
   const frame = useCurrentFrame();
   // Slide-urile le folosesc mai târziu; cerute aici, pozele sunt deja încărcate când apar.
   useRatios([...data.media.archive, ...data.media.personal].filter((m) => m.kind === "photo").map((m) => m.src));
   const timeline = getTimeline(data);
+  const lightTime = getLightTime(frame, timeline.slice(1).map(({ from }) => from));
 
   return (
     <AbsoluteFill style={{ isolation: "isolate", overflow: "hidden", background: INK.night, color: INK.paper }}>
-      <DotField t={frame / FPS} pitch={27} light={0.75} />
+      <DotField t={lightTime} pitch={PITCH} light={0.75} />
 
       {timeline.map(({ id, Slide, from, duration }) => (
         <Sequence key={id} name={id} from={from} durationInFrames={duration}>
           <Slide {...data} />
         </Sequence>
       ))}
-      {timeline.slice(1).map(({ id, from }, i) => (
+      {timeline.slice(1).map(({ id, from }) => (
         <Sequence key={id} name="lumini" from={from - COVER} durationInFrames={COVER + REVEAL}>
-          <LightBurst index={i} />
+          <LightBurst t={lightTime} pitch={PITCH} />
         </Sequence>
       ))}
     </AbsoluteFill>

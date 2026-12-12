@@ -40,7 +40,7 @@ const TILTS = [-12, 10, 9, -11].map((degrees) => (degrees * Math.PI) / 180);
 /** `calm`: de unde până unde ține textul; `floor`: cât de jos pot ajunge simbolurile. În pixeli. */
 type Options = { pitch: number; slots: Slot[]; calm: [number, number]; floor: number; light: number };
 
-const smooth = (v: number) => {
+export const smooth = (v: number) => {
   const k = Math.min(1, Math.max(0, v));
   return k * k * (3 - 2 * k);
 };
@@ -146,6 +146,50 @@ function drawDots(ctx: CanvasRenderingContext2D, w: number, h: number, t: number
         ctx.fill();
       }),
     );
+  }
+}
+
+/**
+ * Aceleași lumini, din aceleași buline, dar peste slide: la `k` = 0 nu se vede nimic, la 1 fasciculele
+ * sunt larg deschise și bulinele se ating, deci acoperă tot. Restul rămâne transparent.
+ */
+export function drawBurst(ctx: CanvasRenderingContext2D, w: number, h: number, t: number, pitch: number, k: number) {
+  ctx.clearRect(0, 0, w, h);
+  if (k <= 0) return;
+  const cols = Math.ceil(w / pitch);
+  const rows = Math.ceil(h / pitch);
+  const left = (w - (cols - 1) * pitch) / 2;
+  const beams = getBeams(w, h, t);
+  const width = 0.13 + 0.3 * k * k;
+  const reach = h * (0.8 + 1.7 * k);
+  const flood = smooth((k - 0.96) / 0.04); // spre flash se aprind și bulinele dintre fascicule
+
+  for (let row = 0; row < rows; row++) {
+    const y = (row + 0.5) * pitch;
+    for (let col = 0; col < cols; col++) {
+      const x = left + col * pitch;
+      let [r, g, b, power] = [0, 0, 0, 0];
+      for (const beam of beams) {
+        const dx = x - beam.x;
+        const dy = y - beam.y;
+        const off = (Math.atan2(dx, dy) - beam.angle) / width;
+        const lit = Math.exp(-off * off) * Math.max(0, 1 - Math.hypot(dx, dy) / reach) * (0.9 + 0.9 * k);
+        r += beam.ink[0] * lit;
+        g += beam.ink[1] * lit;
+        b += beam.ink[2] * lit;
+        power += lit;
+      }
+      const size = Math.min(1, power * smooth(k * 2.2) + flood);
+      if (size < 0.06) continue;
+      // Culoare plină la orice mărime; miezul fasciculului și flash-ul se duc spre alb.
+      const full = 255 / Math.max(1, r, g, b);
+      const white = Math.min(1, 0.6 * smooth((power - 1) / 1) * k + flood);
+      const tint = (v: number) => (v * full + (255 - v * full) * white) | 0;
+      ctx.fillStyle = `rgb(${tint(r)} ${tint(g)} ${tint(b)})`;
+      ctx.beginPath();
+      ctx.arc(x, y, pitch * 0.74 * size, 0, 7);
+      ctx.fill();
+    }
   }
 }
 
