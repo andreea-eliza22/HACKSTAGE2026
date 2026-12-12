@@ -30,15 +30,28 @@ const ALL_SLIDES = [
   { id: "outro", Slide: Outro, seconds: 4 },
 ];
 
+function getActiveSlides(data: WrappedData) {
+  return ALL_SLIDES.filter(
+    (s) => s.id !== "found" || data.media.archive.length > 0
+  );
+}
+
+// Calculează durata exactă în funcție de câte slide-uri sunt active
+export function getDuration(data: WrappedData) {
+  const slides = getActiveSlides(data);
+  return (
+    slides.reduce((sum, s) => sum + Math.round(s.seconds * FPS), 0) -
+    TRANSITION * (slides.length - 1)
+  );
+}
+
+// Păstrăm și durata maximă pentru Remotion Studio
 export const DURATION =
   ALL_SLIDES.reduce((sum, s) => sum + Math.round(s.seconds * FPS), 0) -
   TRANSITION * (ALL_SLIDES.length - 1);
 
 export function Wrapped(data: WrappedData) {
-  // Slide-ul Found dispare dacă nu există potriviri în arhivă (fără selfie).
-  const activeSlides = ALL_SLIDES.filter(
-    (s) => s.id !== "found" || data.media.archive.length > 0
-  );
+  const activeSlides = getActiveSlides(data);
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#0B0A12" }}>
