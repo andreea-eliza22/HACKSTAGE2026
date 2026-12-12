@@ -16,7 +16,19 @@
   --font-sans: var(--font-inter);
 }
 
+:root {
+  /* Înălțimea pe care se poate desena când e instalată: fără zona camerei și fără bara de jos. */
+  --app-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+
+html {
+  /* Altfel, trasul în jos reîncarcă pagina și se pierd pozele alese. */
+  overscroll-behavior-y: none;
+}
+
 body {
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   background: var(--color-noapte);
   color: var(--color-hartie);
   font-family: var(--font-inter), sans-serif;
