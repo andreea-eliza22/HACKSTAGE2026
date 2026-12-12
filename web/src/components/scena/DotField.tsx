@@ -8,7 +8,7 @@ type Rgb = [number, number, number];
 
 const PAPER: Rgb = [255, 255, 255];
 const GREEN: Rgb = [0, 255, 0];
-const PINK: Rgb = [255, 160, 209];
+const PINK: Rgb = [255, 111, 192];
 const MAGENTA: Rgb = [226, 76, 248];
 
 const LIGHTS = [

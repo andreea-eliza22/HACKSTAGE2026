@@ -102,7 +102,7 @@ Pozele cu `quality` sub aproximativ 0.3 sunt neclare: marchează-le.
 | 8 | `Soundtrack.tsx` | o piesă a artistului #1 | știm la ce concert a fost |
 | 9 | `Outro.tsx` | totalul | mereu |
 
-2. Piesele refolosite, în `components/`: `Slide`, `Note`, `Source`, `MediaFade`, `BigText`, `Photo`.
+2. Piesele refolosite, în `components/`: `Slide`, `Note`, `Source`, `Media`, `BigText`, `Photo`.
 3. Pagina `/wrapped`: `computeStats(session, track)` → `generateTexts(stats)` →
    `assemble(session, stats, texts)` → Player. Fără sesiune, arată datele de probă („Alex”).
 4. Un slide fără date nu apare. Nu scriem niciodată „0 minute” și nu inventăm cifre.

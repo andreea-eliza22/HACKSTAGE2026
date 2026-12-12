@@ -5,6 +5,7 @@ import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
 import { DotField } from "@/components/scena/DotField";
 import { WrappedTransitionScreen } from "./components/WrappedTransitionScreen";
 import type { SlideId, WrappedData, WrappedStats, ZoneStat } from "@/types/wrapped";
+import { useRatios } from "./layout";
 import { Intro } from "./slides/Intro";
 import { Found } from "./slides/Found";
 import { MainStage } from "./slides/MainStage";
@@ -75,6 +76,8 @@ function getLightTime(frame: number, gaps: number[]) {
 
 export function Wrapped(data: WrappedData) {
   const frame = useCurrentFrame();
+  // Slide-urile le folosesc mai târziu; cerute aici, pozele sunt deja încărcate când apar.
+  useRatios([...data.media.archive, ...data.media.personal].filter((m) => m.kind === "photo").map((m) => m.src));
   const timeline = getTimeline(data);
   const gaps = timeline.slice(0, -1).map(({ from, duration }) => from + duration);
 

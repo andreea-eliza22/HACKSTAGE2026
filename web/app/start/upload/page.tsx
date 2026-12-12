@@ -70,13 +70,13 @@ export default function UploadPage() {
       </label>
 
       {photos.length > 0 && (
-        <ul className="mt-4 grid grid-cols-3 gap-2.5">
+        <ul className="mt-4 flex flex-wrap justify-center gap-2.5">
           {photos.map((p, i) => (
-            <li key={p.id} className="aspect-square overflow-hidden rounded-2xl bg-hartie/10">
+            <li key={p.id} className="h-24 overflow-hidden rounded-2xl bg-hartie/10">
               {p.kind === "video" ? (
-                <video src={p.src} className="h-full w-full object-cover" muted />
+                <video src={p.src} className="h-full w-auto" muted />
               ) : (
-                <img src={p.src} alt={`Poza ta ${i + 1}`} className="h-full w-full object-cover" />
+                <img src={p.src} alt={`Poza ta ${i + 1}`} className="h-full w-auto" />
               )}
             </li>
           ))}

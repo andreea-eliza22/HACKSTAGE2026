@@ -18,10 +18,15 @@ export default function ConfirmPage() {
   const { foundPhotos, matchedPhotos, confirmPhotos } = useSessionStore();
   const [picked, setPicked] = useState<string[] | null>(null); // null = omul nu a atins încă nimic
   const [isMe, setIsMe] = useState(false);
+  const [ratios, setRatios] = useState<Record<string, number>>({}); // lățime / înălțime, ca să nu le decupăm
   const selected = picked ?? getInitial(foundPhotos, matchedPhotos);
 
   const toggle = (id: string) =>
     setPicked(selected.includes(id) ? selected.filter((other) => other !== id) : [...selected, id]);
+
+  const measure = (id: string, width: number, height: number) => {
+    if (width && height) setRatios((all) => ({ ...all, [id]: width / height }));
+  };
 
   const handleNext = () => {
     confirmPhotos(foundPhotos.filter(({ id }) => selected.includes(id)));
@@ -58,25 +63,42 @@ export default function ConfirmPage() {
         </>
       }
     >
-      <ul className="grid grid-cols-2 gap-3">
+      <ul className="flex flex-wrap items-center justify-center gap-3">
         {foundPhotos.map(({ id, kind, src, startSec = 0, sure }, i) => {
           const on = selected.includes(id);
           const look = `size-full object-cover transition ${on ? "" : "opacity-40 grayscale"}`;
           return (
-            <li key={id}>
+            <li key={id} className={ratios[id] > 1 ? "w-full" : "order-last w-[calc(50%-0.375rem)]"}>
               <button
                 type="button"
                 aria-pressed={on}
                 aria-label={`${kind === "video" ? "Clipul" : "Poza"} ${i + 1} din ${foundPhotos.length}`}
                 onClick={() => toggle(id)}
-                className={`relative block aspect-square w-full cursor-pointer overflow-hidden rounded-2xl border-3 bg-noapte ${
+                style={{ aspectRatio: ratios[id] ?? 1 }}
+                className={`relative block w-full cursor-pointer overflow-hidden rounded-2xl border-3 bg-noapte ${
                   on ? "border-verde" : "border-hartie/30"
                 }`}
               >
                 {kind === "video" ? (
-                  <video src={`${src}#t=${startSec}`} muted playsInline preload="metadata" className={look} />
+                  <video
+                    src={`${src}#t=${startSec}`}
+                    muted
+                    playsInline
+                    preload="metadata"
+                    onLoadedMetadata={(e) => measure(id, e.currentTarget.videoWidth, e.currentTarget.videoHeight)}
+                    className={look}
+                  />
                 ) : (
-                  <img src={small(src, 640)} alt="" className={look} />
+                  <img
+                    src={small(src, 640)}
+                    alt=""
+                    ref={(img) => {
+                      // Poza poate fi gata înainte să pornească pagina; atunci onLoad nu mai vine.
+                      if (img?.complete && !ratios[id]) measure(id, img.naturalWidth, img.naturalHeight);
+                    }}
+                    onLoad={(e) => measure(id, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)}
+                    className={look}
+                  />
                 )}
                 <span
                   aria-hidden

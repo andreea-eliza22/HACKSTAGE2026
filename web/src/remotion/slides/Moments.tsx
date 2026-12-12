@@ -2,7 +2,7 @@
 import { cu } from "@/lib/fallbackTexts";
 import type { AttendedSet, WrappedData } from "@/types/wrapped";
 import { BigText, fitLine } from "../components/BigText";
-import { MediaFade, Note, Slide } from "../components/Slide";
+import { Media, Note, Slide } from "../components/Slide";
 import { INK } from "../theme";
 
 /** Cât a stat, sau de unde știm că a fost. */
@@ -25,7 +25,7 @@ export function Moments({ stats, texts, media }: WrappedData) {
   const count = cu(stats.setsAttended.length, "concert", "concerte");
 
   return (
-    <Slide align="top" behind={<MediaFade item={item} />}>
+    <Slide align="top" behind={<Media item={item} />}>
       <BigText text="Ai prins" size={120} />
       <BigText text={count} size={fitLine(count, 240)} delay={8} color={INK.green} />
       <div style={{ marginTop: 14 }}>

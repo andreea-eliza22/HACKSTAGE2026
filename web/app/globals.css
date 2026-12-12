@@ -6,7 +6,7 @@
   --color-noapte: #050505;
   --color-hartie: #ffffff;
   --color-verde: #00ff00;
-  --color-roz: #ffa0d1;
+  --color-roz: #ff6fc0;
   --color-magenta: #e24cf8;
   --color-auriu: #ffc94d;
   --color-rosu: #ff453a;
@@ -107,7 +107,7 @@ body {
   align-items: center;
   justify-content: center;
   border-radius: 1rem;
-  padding: 0.75rem 1.5rem;
+  padding: 0.75rem 1rem;
   background: var(--color-verde);
   color: var(--color-noapte);
   font-size: 1.25rem;

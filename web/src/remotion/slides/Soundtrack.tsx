@@ -1,48 +1,48 @@
-// Proprietar: P1. O piesă de artistul preferat și un vinil din puncte, care se învârte.
+// Proprietar: P1. O piesă de artistul preferat și un vinil care se învârte.
+import type { CSSProperties } from "react";
 import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import type { WrappedData } from "@/types/wrapped";
 import { BigText, fit } from "../components/BigText";
 import { Note, Slide } from "../components/Slide";
 import { INK } from "../theme";
 
-const DOT_GAP = 27;
-const RINGS = Array.from({ length: 13 }, (_, i) => 70 + i * DOT_GAP);
-const SIZE = 2 * (RINGS.at(-1)! + DOT_GAP);
+const SIZE = 700;
 
-/** Inelele din mijloc sunt eticheta; în rest, o dâră mai luminoasă arată că discul se învârte. */
-function getDot(ring: number, angle: number) {
-  if (ring < 3) return { color: INK.magenta, opacity: 1 };
-  const shine = Math.max(0, Math.cos(angle * 2)) ** 6;
-  return { color: INK.paper, opacity: 0.2 + 0.75 * shine };
-}
+/** Lumina de pe disc: două dâre albe, față în față. Ele arată că se învârte. */
+const SHINE =
+  "conic-gradient(from 20deg, transparent 0deg, rgb(255 255 255 / 0.5) 25deg, transparent 50deg 180deg, rgb(255 255 255 / 0.5) 205deg, transparent 230deg)";
+const GROOVES = "repeating-radial-gradient(circle, #1b1b1b 0 5px, #2c2c2c 6px 7px, #1b1b1b 8px 9px)";
+
+const circle = (size: number, background: string): CSSProperties => ({
+  position: "absolute",
+  left: (SIZE - size) / 2,
+  top: (SIZE - size) / 2,
+  width: size,
+  height: size,
+  borderRadius: "50%",
+  background,
+});
 
 function Vinyl() {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const scale = interpolate(frame, [4, 24], [0.6, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
-    <svg
-      viewBox={`${-SIZE / 2} ${-SIZE / 2} ${SIZE} ${SIZE}`}
-      style={{ position: "absolute", left: 190, top: 1020, width: 700, transform: `rotate(${(frame / fps) * 70}deg) scale(${scale})` }}
+    <div
+      style={{
+        position: "absolute",
+        left: (1080 - SIZE) / 2,
+        top: 1010,
+        width: SIZE,
+        height: SIZE,
+        transform: `rotate(${(frame / fps) * 70}deg) scale(${scale})`,
+      }}
     >
-      {RINGS.flatMap((radius, ring) => {
-        const count = Math.round((2 * Math.PI * radius) / DOT_GAP);
-        return Array.from({ length: count }, (_, i) => {
-          const angle = (2 * Math.PI * i) / count;
-          const { color, opacity } = getDot(ring, angle);
-          return (
-            <circle
-              key={`${ring}-${i}`}
-              cx={(radius * Math.cos(angle)).toFixed(1)}
-              cy={(radius * Math.sin(angle)).toFixed(1)}
-              r={9}
-              fill={color}
-              opacity={opacity}
-            />
-          );
-        });
-      })}
-    </svg>
+      <div style={circle(SIZE, `${SHINE}, ${GROOVES}`)} />
+      <div style={circle(250, INK.night)} />
+      <div style={circle(234, INK.magenta)} />
+      <div style={circle(44, INK.night)} />
+    </div>
   );
 }
 
