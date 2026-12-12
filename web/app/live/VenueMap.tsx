@@ -1,5 +1,5 @@
 import type { Track, TrackPoint } from "@/lib/track";
-import { building, isInView, toMeters, view, zones, type XY } from "./venue";
+import { isOnMap, map, toMap, toPixels, zones, type XY } from "./venue";
 
 const MAX_TRAIL_ACC = 25; // punctele mai imprecise de atât ar desena zigzaguri prin pereți
 
@@ -8,99 +8,49 @@ function getTrail(points: TrackPoint[]): XY[] {
   const trail: XY[] = [];
   for (const point of points) {
     if (point.acc > MAX_TRAIL_ACC) continue;
-    const next = toMeters(point);
+    const next = toMap(point);
     const last = trail.at(-1);
-    if (!last || Math.hypot(next.x - last.x, next.y - last.y) >= point.acc) trail.push(next);
+    if (!last || Math.hypot(next.x - last.x, next.y - last.y) >= toPixels(point.acc)) {
+      trail.push(next);
+    }
   }
   return trail;
 }
 
-const toPoints = (list: XY[]) => list.map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+const toPoints = (list: XY[]) => list.map(({ x, y }) => `${x.toFixed(0)},${y.toFixed(0)}`).join(" ");
 
-type Props = { track: Track; currentZone: string | null; live: boolean };
+type Props = { track: Track; live: boolean };
 
-export function VenueMap({ track, currentZone, live }: Props) {
+export function VenueMap({ track, live }: Props) {
   const last = track.points.at(-1);
-  const me = last && toMeters(last);
+  const me = last && toMap(last);
+  const trail = toPoints(getTrail(track.points));
 
   return (
-    <figure>
+    <figure className="-mx-6">
       <svg
-        viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
+        viewBox={`0 0 ${map.width} ${map.height}`}
         role="img"
-        aria-label={`Harta clădirii Halo, cu traseul tău și zonele: ${zones.map((z) => z.name).join(", ")}`}
-        className="max-h-[44dvh] w-full"
+        aria-label={`Harta locului, cu traseul tău și zonele: ${zones.map((z) => z.name).join(", ")}`}
+        className="w-full"
       >
-        <clipPath id="building">
-          <polygon points={toPoints(building)} />
-        </clipPath>
+        <image href={map.src} width={map.width} height={map.height} />
 
-        <polygon points={toPoints(building)} className="fill-hartie/10" />
-        {/* În zones.geojson, zonele ies puțin din clădire; aici se văd doar până la pereți. */}
-        <g clipPath="url(#building)">
-          {zones.map(({ id, corners }) => (
-            <polygon
-              key={id}
-              points={toPoints(corners)}
-              className={`stroke-noapte ${id === currentZone ? "fill-sodiu/45" : "fill-hartie/12"}`}
-              strokeWidth={1}
-            />
-          ))}
+        <g className="fill-none" strokeLinecap="round" strokeLinejoin="round">
+          <polyline points={trail} className="stroke-hartie" strokeWidth={14} />
+          <polyline points={trail} className="stroke-noapte" strokeWidth={7} />
         </g>
-        <polygon
-          points={toPoints(building)}
-          className="fill-none stroke-hartie/50"
-          strokeWidth={0.8}
-          strokeLinejoin="round"
-        />
-
-        <polyline
-          points={toPoints(getTrail(track.points))}
-          className="fill-none stroke-amurg"
-          strokeWidth={1.2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        {zones.map(({ id, name, label }) => {
-          if (!label) return null;
-          const width = name.length * 2.7 + 5;
-          return (
-            <g key={id} transform={`translate(${label.x} ${label.y}) rotate(${label.angle})`}>
-              <rect
-                x={-width / 2}
-                y={-3.6}
-                width={width}
-                height={7.2}
-                rx={2.4}
-                className={id === currentZone ? "fill-sodiu" : "fill-hartie"}
-              />
-              <text
-                textAnchor="middle"
-                dominantBaseline="central"
-                className="fill-noapte font-display text-[4.6px] font-bold"
-              >
-                {name}
-              </text>
-            </g>
-          );
-        })}
 
         {live && last && me && (
-          <g className="fill-jar">
-            <circle cx={me.x} cy={me.y} r={last.acc} fillOpacity={0.2} />
-            <circle cx={me.x} cy={me.y} r={2.2} className="stroke-hartie" strokeWidth={0.8} />
+          <g className="fill-noapte">
+            <circle cx={me.x} cy={me.y} r={toPixels(last.acc)} fillOpacity={0.2} />
+            <circle cx={me.x} cy={me.y} r={28} className="fill-jar stroke-hartie" strokeWidth={10} />
           </g>
         )}
       </svg>
-      <figcaption className="text-right text-xs text-hartie/60">
-        {live && me && !isInView(me) && (
-          <span className="block text-left text-base text-hartie">
-            GPS-ul te vede în afara clădirii.
-          </span>
-        )}
-        © OpenStreetMap contributors
-      </figcaption>
+      {live && me && !isOnMap(me) && (
+        <figcaption className="px-6 pt-3">GPS-ul te vede în afara clădirii.</figcaption>
+      )}
     </figure>
   );
 }

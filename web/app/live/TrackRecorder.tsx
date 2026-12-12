@@ -147,7 +147,7 @@ export function TrackRecorder() {
         <>
           <p role="status">{active ? gpsStatus : "Înregistrarea e oprită."}</p>
 
-          <VenueMap track={track} currentZone={currentZone} live={active} />
+          <VenueMap track={track} live={active} />
 
           <ul className="grid flex-1 auto-rows-min grid-cols-2 gap-3">
             {zones.map(({ id, name }) => (

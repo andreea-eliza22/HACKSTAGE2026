@@ -1,51 +1,33 @@
-// Clădirea în care suntem: Halo Events Center, halele D1 și D2 de la Romexpo.
-// Conturul: © OpenStreetMap contributors (ODbL), way/202691012.
+// Harta desenată a locului (Halo Events Center) și legătura ei cu coordonatele GPS.
 import zonesData from "@/data/zones.geojson";
+import eventMap from "./event-map.webp";
 
-export type XY = { x: number; y: number }; // metri, spre est și spre sud
+export type XY = { x: number; y: number }; // pixeli pe hartă
 
-const ORIGIN = { lat: 44.4769299, lng: 26.0620266 };
+export const map = { src: eventMap.src, width: eventMap.width, height: eventMap.height };
+
+// Potrivite pe colțurile clădirii din OpenStreetMap (way/202691012). Desenul nu e perfect la scară,
+// de aceea x și y au scări diferite; față de clădirea reală, abaterea e de cel mult 2 m.
+const ORIGIN = { lat: 44.4769299, lng: 26.0620266, x: 1.5, y: 12.4 };
+const PX_PER_M = { x: 14.54, y: 13.55 };
 const M_PER_LAT = 111_200;
 const M_PER_LNG = 111_320 * Math.cos((ORIGIN.lat * Math.PI) / 180);
 
-export function toMeters({ lat, lng }: { lat: number; lng: number }): XY {
-  return { x: (lng - ORIGIN.lng) * M_PER_LNG, y: (ORIGIN.lat - lat) * M_PER_LAT };
+export function toMap({ lat, lng }: { lat: number; lng: number }): XY {
+  return {
+    x: ORIGIN.x + (lng - ORIGIN.lng) * M_PER_LNG * PX_PER_M.x,
+    y: ORIGIN.y + (ORIGIN.lat - lat) * M_PER_LAT * PX_PER_M.y,
+  };
 }
 
-/** Coordonate GeoJSON, adică [lng, lat]. */
-const ring = (positions: number[][]) => positions.map(([lng, lat]) => toMeters({ lat, lng }));
+/** Metri în pixeli, pentru distanțe. */
+export const toPixels = (meters: number) => (meters * (PX_PER_M.x + PX_PER_M.y)) / 2;
 
-export const building = ring([
-  [26.0620266, 44.4768194],
-  [26.0624697, 44.4769299],
-  [26.0626628, 44.4765165],
-  [26.0628721, 44.4765682],
-  [26.0630384, 44.4762466],
-  [26.0625768, 44.4761273],
-  [26.0623839, 44.4765165],
-  [26.0621908, 44.4764725],
-]);
+export const zones = zonesData.features.map(({ properties }) => ({
+  id: String(properties?.id),
+  name: String(properties?.name),
+}));
 
-// Etichetele stau lipite de peretele fiecărui loc și urmează înclinarea clădirii.
-const labels: Record<string, XY & { angle: number }> = {
-  main: { x: 18.5, y: 12, angle: -19.5 },
-  food: { x: 39, y: 64, angle: 70.5 },
-  chill: { x: 68.5, y: 59.5, angle: 70.5 },
-};
-
-export const zones = zonesData.features.map(({ properties, geometry }) => {
-  const id = String(properties?.id);
-  return {
-    id,
-    name: String(properties?.name),
-    corners: ring(geometry.coordinates[0]),
-    label: labels[id],
-  };
-});
-
-/** Ce se vede pe hartă: clădirea și câțiva metri în jurul ei. */
-export const view = { x: -10, y: -6, width: 100, height: 102 };
-
-export function isInView({ x, y }: XY): boolean {
-  return x >= view.x && x <= view.x + view.width && y >= view.y && y <= view.y + view.height;
+export function isOnMap({ x, y }: XY): boolean {
+  return x >= 0 && x <= map.width && y >= 0 && y <= map.height;
 }
