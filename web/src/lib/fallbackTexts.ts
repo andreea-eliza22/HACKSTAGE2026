@@ -1,5 +1,5 @@
-// Proprietar: P1. Alege textele din textTemplates.ts după ce a făcut omul. Se folosesc când Claude nu
-// răspunde sau când validatorul respinge un text. Doar cifre din stats, nimic inventat.
+// Proprietar: P1. Alege textele din textTemplates.ts după ce a făcut omul. Modelul din Azure
+// alege combinația; când nu răspunde, alegem aici. Doar cifre din stats, nimic inventat.
 import lineup from "@/data/lineup.json";
 import { CAPTIONS, PERSONA, type Context, type Situation } from "@/lib/textTemplates";
 import type { AttendedSet, WrappedStats, WrappedTexts } from "@/types/wrapped";
@@ -74,17 +74,34 @@ function hash(text: string): number {
   return (h ^ (h >>> 13)) >>> 0;
 }
 
+/** Textele adevărate pentru om, cu numele completate. */
+function matching({ context, words }: ReturnType<typeof describe>, situations: Situation[]): string[] {
+  return situations
+    .filter(({ when }) => !when || when(context))
+    .flatMap((situation) => situation.texts)
+    .filter((text) => [...text.matchAll(/\{(\w+)\}/g)].every(([, word]) => words[word]))
+    .map((text) => text.replace(/\{(\w+)\}/g, (_, word) => words[word] ?? ""));
+}
+
+/** Pentru fiecare slide, toate textele adevărate pentru om. `reason` e de sub artistul preferat. */
+export function possibleTexts(stats: WrappedStats): Record<string, string[]> {
+  const about = describe(stats);
+  return Object.fromEntries(
+    Object.entries({ ...CAPTIONS, reason: PERSONA }).map(([slide, situations]) => [
+      slide,
+      matching(about, situations),
+    ]),
+  );
+}
+
 export function fallbackTexts(stats: WrappedStats): WrappedTexts {
-  const { context, words } = describe(stats);
+  const about = describe(stats);
+  const { words } = about;
   const seed = JSON.stringify(stats);
 
   const pick = (slide: string, situations: Situation[]) => {
-    const matching = situations.filter(({ when }) => !when || when(context));
-    const texts = matching
-      .flatMap((situation) => situation.texts)
-      .filter((text) => [...text.matchAll(/\{(\w+)\}/g)].every(([, word]) => words[word]));
-    const text = texts[hash(seed + slide) % texts.length] ?? "";
-    return text.replace(/\{(\w+)\}/g, (_, word) => words[word] ?? "");
+    const texts = matching(about, situations);
+    return texts[hash(seed + slide) % texts.length] ?? "";
   };
 
   return {

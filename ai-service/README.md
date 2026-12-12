@@ -42,8 +42,8 @@ NEXT_PUBLIC_USE_MOCKS=false
 NEXT_PUBLIC_AI_URL=http://localhost:8000
 ```
 
-**Nu folosim `ANTHROPIC_API_KEY`**, pentru că se plătește. Textele vin din
-`web/src/lib/fallbackTexts.ts`, iar pozele fără fețe primesc tema `other`. Dacă o adăugați vreodată,
+**Nu folosim `ANTHROPIC_API_KEY`**, pentru că se plătește. Textele din Wrapped
+nu trec pe aici: le alege Azure OpenAI, din `web/app/api/texte/route.ts`. Pozele fără fețe primesc tema `other`. Dacă o adăugați vreodată,
 doar ca secret pe server, scrieți și în ecranul de acord că datele pleacă la Claude.
 
 ## Indexarea arhivei
