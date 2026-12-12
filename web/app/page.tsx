@@ -2,14 +2,20 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import festival from "@/data/festival.json";
+import { getArchiveInfo } from "@/lib/api";
 import { useSessionStore } from "@/lib/session";
 
 export default function HomePage() {
   const router = useRouter();
   const { nickname, setNickname } = useSessionStore();
   const [name, setName] = useState(nickname);
+
+  // Trezește serverul AI din timp: gratuit, adoarme după 15 minute și pornește greu.
+  useEffect(() => {
+    getArchiveInfo().catch(() => {});
+  }, []);
 
   const handleStart = (e: React.FormEvent) => {
     e.preventDefault();

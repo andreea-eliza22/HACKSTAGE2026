@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ApiError, matchSelfie } from "@/lib/api";
+import { cu } from "@/lib/fallbackTexts";
 import { useSessionStore } from "@/lib/session";
 
 export default function SelfiePage() {
@@ -10,7 +11,7 @@ export default function SelfiePage() {
   const { selfiePreviewUrl, setSelfieResult } = useSessionStore();
   const [preview, setPreview] = useState<string | null>(selfiePreviewUrl);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -19,14 +20,20 @@ export default function SelfiePage() {
     const url = URL.createObjectURL(file);
     setPreview(url);
     setLoading(true);
-    setError(null);
+    setMessage(null);
 
     try {
-      setSelfieResult(url, await matchSelfie(file));
+      const matches = await matchSelfie(file);
+      setSelfieResult(url, matches);
+      setMessage(
+        matches.length
+          ? `Te-am găsit de ${cu(matches.length, "dată", "ori")} în arhivă!`
+          : "Nu te-am găsit în arhivă. Poți încerca alt selfie sau poți continua fără.",
+      );
     } catch (e) {
       if (!(e instanceof ApiError)) throw e;
       setSelfieResult(url, []);
-      setError(e.message);
+      setMessage(e.message);
     } finally {
       setLoading(false);
     }
@@ -73,9 +80,9 @@ export default function SelfiePage() {
               Căutăm pozele tale în arhivă...
             </p>
           )}
-          {error && (
-            <p role="alert" className="mt-4 text-sm text-[#FFB23F]">
-              {error}
+          {message && (
+            <p role="status" className="mt-4 text-center text-sm text-[#FFB23F]">
+              {message}
             </p>
           )}
         </div>

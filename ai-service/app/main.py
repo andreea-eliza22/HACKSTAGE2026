@@ -17,9 +17,9 @@ from .faces import INDEX_FILE, FaceEngine, FaceIndex, SelfieError, decode, fit
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("crowdr")
 
-# Exemplele OpenCV folosesc 0.363, dar pe pozele noastre de test doi oameni diferiți au ajuns
-# la 0.388, iar potrivirile corecte au fost peste 0.75. Se calibrează cu scripts/try_selfie.py.
-MATCH_THRESHOLD = float(os.environ.get("MATCH_THRESHOLD", "0.42"))
+# Calibrat pe arhivă (99 de fețe): doi oameni diferiți din aceeași poză au cel mult 0.37, iar la
+# 0.45 nicio căutare nu mai amestecă sigur doi oameni. Se verifică cu scripts/try_selfie.py.
+MATCH_THRESHOLD = float(os.environ.get("MATCH_THRESHOLD", "0.45"))
 MAX_FILES = 20
 MAX_BYTES = 8 * 1024 * 1024
 MAX_SIDE = 1280  # site-ul trimite oricum poze mici; așa nu umplem memoria nici dacă nu o face

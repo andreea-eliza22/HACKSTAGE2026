@@ -11,7 +11,7 @@ export type MediaItem = {
   endSec?: number;
   category?: "stage" | "food" | "friends" | "selfie" | "other";
   quality?: number; // 0..1
-  faces?: number; // câte fețe s-au găsit; de aici se numără groupPhotos (3+)
+  faces?: number; // câte fețe s-au găsit; două sau mai multe = categoria "friends"
 };
 
 export type MediaMatch = MediaItem & { score: number };
@@ -31,7 +31,7 @@ export type WrappedStats = {
   favoriteArtistMinutes: number;
   topGenre: string;
   kmWalked?: number; // SHOULD, din traseul simulat
-  groupPhotos: number; // poze cu 3+ fețe
+  groupPhotos: number; // pozele proprii din categoria "friends" (2+ fețe)
   archiveMatches: number;
   simulated: boolean; // true cât timp traseul e simulat
 };

@@ -25,7 +25,7 @@ export default function ConsentPage() {
         </p>
         <h1 className="text-3xl font-bold">Înainte să începem</h1>
         <p className="mt-2 text-sm text-[#F5F1EA]/70">
-          Selfie-ul tău e folosit doar ca să găsim pozele din arhiva festivalului și nu e păstrat pe server.
+          Selfie-ul și pozele tale ajung la serverul nostru doar cât le prelucrăm. Nu le păstrăm.
         </p>
 
         <div className="mt-8 space-y-4">
@@ -37,7 +37,7 @@ export default function ConsentPage() {
               className="mt-1 h-5 w-5 accent-[#FF5A36]"
             />
             <span className="text-sm leading-relaxed">
-              Sunt de acord ca selfie-ul meu să fie comparat temporar cu arhiva foto a festivalului.
+              Sunt de acord ca fața mea din selfie să fie comparată cu fețele din arhiva foto a festivalului.
             </span>
           </label>
 
@@ -49,7 +49,7 @@ export default function ConsentPage() {
               className="mt-1 h-5 w-5 accent-[#FF5A36]"
             />
             <span className="text-sm leading-relaxed">
-              Sunt de acord cu generarea statisticilor și a clipului Wrapped în sesiunea mea locală.
+              Sunt de acord ca pozele pe care le încarc și statisticile mele să fie folosite pentru Wrapped. Pozele fără fețe și statisticile, fără numele meu, pot fi trimise la Claude (AI).
             </span>
           </label>
         </div>

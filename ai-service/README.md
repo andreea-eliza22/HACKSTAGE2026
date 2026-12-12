@@ -60,7 +60,8 @@ python scripts/try_selfie.py selfie.jpg
 ```
 
 Arată scorul selfie-ului cu fiecare poză. Pune `MATCH_THRESHOLD` între cel mai mic scor corect și cel
-mai mare scor greșit; pornim de la 0,42. Fețele complet din profil nu se recunosc bine, deci arhiva
+mai mare scor greșit; pe arhiva noastră e 0,45. Pozele cu capul în jos
+strică potrivirile, deci se întorc înainte de încărcare. Fețele complet din profil nu se recunosc bine, deci arhiva
 are nevoie de poze în care oamenii se văd din față.
 
 ## Publicare
