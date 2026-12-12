@@ -45,8 +45,8 @@ instalați nimic în plus ca să începeți.
 |---|---|---|
 | Start | `app/page.tsx` | `getArchiveInfo()`, ca să trezească serverul |
 | Acord | `app/start/consent/page.tsx` | două bife separate, nebifate la început |
-| Selfie | `app/start/selfie/page.tsx` | `matchSelfie(file)`; omul poate debifa ce nu e el |
-| Momente | `app/start/artists/page.tsx` | `lineup.json` |
+| Selfie | `app/start/selfie/page.tsx` | `matchSelfie(file)` |
+| Confirmare | `app/start/confirm/page.tsx` | omul bifează pozele în care apare; doar ele ajung în Wrapped |
 | Poze proprii | `app/start/upload/page.tsx` | `classifyMedia(files)`, cel mult 15 fișiere |
 
 **Cum folosești starea și serviciul:**
@@ -59,12 +59,22 @@ import { useSessionStore } from "@/lib/session";
 const { setSelfieResult } = useSessionStore();
 
 try {
-  setSelfieResult(url, await matchSelfie(file));
+  setSelfieResult(url, await matchSelfie(file)); // ajung în `foundPhotos`; `confirmPhotos` le alege pe cele bune
 } catch (e) {
   // mesajul e deja în română, gata de afișat
   if (e instanceof ApiError) setError(e.message);
 }
 ```
+
+**De unde știm la ce concert a fost omul** (`basis`, calculat în `schedule.ts`):
+
+| Valoare | Când | Ce scrie |
+|---|---|---|
+| `measured` | cel puțin 3 puncte GPS, pe cel puțin 60% din concert | „40 min” |
+| `estimated` | mai puțin de atât | „cam 40 min” |
+| `confirmed` | doar o poză confirmată, făcută în timpul concertului | „confirmat din poze” |
+
+Artistul preferat e cel la care a stat cel mai mult. Nu îl alege omul și nici AI-ul.
 
 Pozele cu `quality` sub aproximativ 0.3 sunt neclare: marchează-le.
 
@@ -75,29 +85,28 @@ Pozele cu `quality` sub aproximativ 0.3 sunt neclare: marchează-le.
 **Folderele tale:** `web/src/remotion/`, `web/app/wrapped/`, `web/src/lib/assemble.ts`,
 `web/src/mocks/wrapped.mock.ts`, `web/app/globals.css`, `render-service/`
 
-**Începe cu:** `npm run studio`. Se deschide Remotion Studio cu un slide de exemplu, pe date de probă.
+**Începe cu:** `npm run studio`. Se deschide Remotion Studio cu toate slide-urile, pe date de probă.
 
-1. Slide-urile, câte un fișier în `web/src/remotion/slides/`. `Intro.tsx` e făcut ca model: zoom lent,
-   casetă cu `spring()`, fonturi. Fiecare slide nou se adaugă în lista `SLIDES` din `Wrapped.tsx`.
+1. Slide-urile, câte un fișier în `web/src/remotion/slides/`. Fiecare slide nou se adaugă în lista
+   `SLIDES` din `Wrapped.tsx`. Culorile sunt în `theme.ts`.
 
-| # | Fișier | `texts.captions[...]` | Culoare | Durată |
-|---|---|---|---|---|
-| 1 | `Intro.tsx` | `intro` | jar `#FF5A36` | 3 s |
-| 2 | `Found.tsx` | `found` | sodiu `#FFB23F` | 4 s |
-| 3 | `MainStage.tsx` | `mainStage` | amurg `#FF3D8B` | 4 s |
-| 4 | `FoodCourt.tsx` | `foodCourt` | sodiu `#FFB23F` | 3,5 s |
-| 5 | `Moments.tsx` | `moments` | ultraviolet `#6C4BFF` | 4 s |
-| 6 | `Friends.tsx` | `friends` | jar `#FF5A36` | 3,5 s |
-| 7 | `Persona.tsx` | `persona`, plus `texts.persona` | ultraviolet `#6C4BFF` | 4 s |
-| 8 | `Outro.tsx` | `outro` | noapte `#0B0A12` | 4 s |
+| # | Fișier | Ce arată | Apare dacă |
+|---|---|---|---|
+| 1 | `Intro.tsx` | numele omului | mereu |
+| 2 | `Found.tsx` | în câte poze a fost găsit | a confirmat cel puțin o poză |
+| 3 | `MainStage.tsx` | timpul la scenă | a stat la o scenă |
+| 4 | `Persona.tsx` | artistul #1 și genul | știm la ce concert a fost |
+| 5 | `Moments.tsx` | concertele prinse | știm la ce concert a fost |
+| 6 | `Friends.tsx` | pozele de grup | are poze de grup |
+| 7 | `FoodCourt.tsx` | timpul la mâncare | a stat la mâncare |
+| 8 | `Soundtrack.tsx` | o piesă a artistului #1 | știm la ce concert a fost |
+| 9 | `Outro.tsx` | totalul | mereu |
 
-2. Piesele refolosite, în `components/`: `MediaBackground`, `BigNumber`, `CaptionBox`, `Grain`.
-   La clipuri, `startSec` și `endSec` spun unde apare omul; în Remotion le înmulțești cu 30 (fps).
+2. Piesele refolosite, în `components/`: `Slide`, `Note`, `Source`, `MediaFade`, `BigText`, `Photo`.
 3. Pagina `/wrapped`: `computeStats(session, track)` → `generateTexts(stats)` →
    `assemble(session, stats, texts)` → Player. Fără sesiune, arată datele de probă („Alex”).
-4. Un slide fără poze potrivite primește un fundal de culoare, nu dispare. Excepție: slide-ul 2
-   dispare dacă omul nu a făcut selfie.
-5. Pe slide-urile cu zone: „date simulate”. Pe ultimul: „made with AI” (cerut de regulament, Art. 9.2).
+4. Un slide fără date nu apare. Nu scriem niciodată „0 minute” și nu inventăm cifre.
+5. Pe slide-urile cu zone, `Source` scrie de unde sunt datele: simulate sau din locația omului. Pe ultimul: „made with AI” (cerut de regulament, Art. 9.2).
 
 ---
 

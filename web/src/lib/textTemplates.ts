@@ -3,7 +3,9 @@
 // Pentru fiecare slide se strâng textele din toate situațiile adevărate pentru om și se alege unul.
 // Un text cu {artist} apare doar dacă știm artistul, la fel pentru celelalte cuvinte din acolade:
 //   {artist}       concertul la care omul a stat cel mai mult, la orice scenă
-//   {min}          cât a stat la {artist}: „40 de minute”. „cele {min}” doar unde `topMinutes >= 2`
+//   {min}          cât a stat la {artist}: „40 de minute”, „cam 40 de minute”; lipsește când știm doar
+//                  dintr-o poză că a fost
+//   {piesa}        o piesă de {artist}
 //   {scena}        scena la care a stat cel mai mult
 //   {artistScena}  concertul la care a stat cel mai mult, la {scena}
 //   {gen}          genul ascultat cel mai mult, {altGen} un alt gen pe care l-a prins
@@ -26,16 +28,14 @@ export type Context = {
   oneGenre: boolean;
   topMinutes: number; // la {artist}
   almostWholeTop: boolean; // cel puțin 90% din concertul lui {artist}
-  topIsFavorite: boolean; // sigur l-a bifat la favoriți
-  topIsNotFavorite: boolean; // sigur nu l-a bifat
   topGenre?: string; // genul lui {artist}, doar dacă e și genul ascultat cel mai mult
 };
 
-// `only`: dacă situația e adevărată, textul se alege doar din ea.
-export type Situation = { when?: (c: Context) => boolean; only?: true; texts: string[] };
+// Slide-urile fără date nu apar deloc (vezi Wrapped.tsx), deci nu au nevoie de texte pentru zero.
+export type Situation = { when?: (c: Context) => boolean; texts: string[] };
 
 export const CAPTIONS: Record<
-  "intro" | "found" | "mainStage" | "foodCourt" | "moments" | "friends",
+  "intro" | "found" | "mainStage" | "foodCourt" | "moments" | "friends" | "soundtrack",
   Situation[]
 > = {
   intro: [
@@ -59,14 +59,6 @@ export const CAPTIONS: Record<
   ],
 
   found: [
-    {
-      when: (c) => c.matches === 0,
-      texts: [
-        "Ai trecut neobservat. Respect.",
-        "Misterul festivalului ești tu.",
-        "Fotografii încă te caută.",
-      ],
-    },
     {
       when: (c) => c.matches === 1,
       texts: [
@@ -105,14 +97,6 @@ export const CAPTIONS: Record<
   ],
 
   mainStage: [
-    {
-      when: (c) => c.stageMinutes === 0,
-      texts: [
-        "Scena principală încă te așteaptă.",
-        "Scena te-a căutat. Aveai alte planuri.",
-        "Muzica se aude și de departe, nu?",
-      ],
-    },
     {
       when: (c) => c.stageMinutes > 0 && c.stageMinutes < 15,
       texts: [
@@ -163,15 +147,6 @@ export const CAPTIONS: Record<
 
   foodCourt: [
     {
-      when: (c) => c.foodMinutes === 0,
-      texts: [
-        "Ai trăit cu muzică și aer.",
-        "Foamea e pentru cine nu are program.",
-        "Bucătarii încă se întreabă unde ai fost.",
-        "Mâncarea poate aștepta. {artist}, nu.",
-      ],
-    },
-    {
       when: (c) => c.foodMinutes > 0 && c.foodMinutes < 15,
       texts: [
         "O escală tehnică, nimic mai mult.",
@@ -210,14 +185,6 @@ export const CAPTIONS: Record<
 
   moments: [
     {
-      when: (c) => c.sets === 0,
-      texts: [
-        "Programul era orientativ oricum.",
-        "Concertele au trecut. Tu aveai alt plan.",
-        "Ai venit pentru atmosferă. Și aia contează.",
-      ],
-    },
-    {
       when: (c) => c.sets === 1,
       texts: [
         "Ai venit pentru {artist} și gata. Respect.",
@@ -229,11 +196,13 @@ export const CAPTIONS: Record<
     {
       when: (c) => c.sets >= 2,
       texts: [
-        "Cel mai mult ai stat la {artist}.",
         "Ai fost fix unde trebuia, fix când trebuia.",
-        "La {artist} ai uitat de restul programului.",
         "De la {gen} la {altGen}: playlistul tău nu are frontiere.",
       ],
+    },
+    {
+      when: (c) => c.sets >= 2 && c.topMinutes > 0,
+      texts: ["Cel mai mult ai stat la {artist}.", "La {artist} ai uitat de restul programului."],
     },
     {
       when: (c) => c.sets >= 2 && c.oneGenre,
@@ -268,14 +237,6 @@ export const CAPTIONS: Record<
 
   friends: [
     {
-      when: (c) => c.groupPhotos === 0,
-      texts: [
-        "Pozele de grup rămân pentru ediția viitoare.",
-        "Cineva trebuie să facă și pozele, nu?",
-        "Gașca a scăpat nepozată. De data asta.",
-      ],
-    },
-    {
       when: (c) => c.groupPhotos === 1,
       texts: [
         "Una reușită bate un album întreg.",
@@ -297,16 +258,28 @@ export const CAPTIONS: Record<
       texts: ["La câte poze de grup ai, îți trebuie un album."],
     },
   ],
+
+  soundtrack: [
+    {
+      texts: [
+        "Dă-i volum și ești din nou acolo.",
+        "Bună pentru drumul spre casă. Și pentru lunea care vine.",
+        "O asculți o dată și îți e dor de festival.",
+        "Ține loc de mașina timpului până la ediția viitoare.",
+        "Pune {piesa} și închide ochii. Ești iar la scenă.",
+      ],
+    },
+  ],
 };
 
-/** Sub numele artistului, la „Dacă ai fi un artist, ai fi…”. */
+/** Sub numele artistului, la „Artistul tău #1”. */
 export const PERSONA: Situation[] = [
   {
-    when: (c) => c.sets === 0, // în locul artistului apare numele festivalului
+    when: (c) => c.topMinutes === 0, // știm doar din poze că a fost acolo
     texts: [
-      "Nu te-ai putut decide, așa că ai luat tot festivalul.",
-      "Nu ai ales un artist. Ai ales locul.",
-      "Programul a fost un detaliu. Tu ai venit pentru atmosferă.",
+      "Nu știm cât ai stat, dar pozele spun clar unde ai fost.",
+      "Te-am găsit în poze la {artist}. Dovada e la dosar.",
+      "Camera te-a prins la {artist}. Restul rămâne între voi.",
     ],
   },
   {
@@ -339,29 +312,10 @@ export const PERSONA: Situation[] = [
     ],
   },
   {
-    when: (c) => c.sets >= 2,
+    when: (c) => c.sets >= 2 && c.topMinutes > 0,
     texts: [
       "Cel mai mult timp ți l-a luat {artist}: {min}.",
       "Din tot ce ai văzut, la {artist} ai stat cel mai mult: {min}.",
-    ],
-  },
-  {
-    when: (c) => c.topIsFavorite && c.topMinutes >= 2,
-    only: true,
-    texts: [
-      "Artistul tău favorit a fost {artist}. O confirmă și cele {min} la scenă.",
-      "Ai bifat {artist} la favoriți, iar cele {min} la scenă îți dau dreptate.",
-      "{artist}: pe primul loc la tine și pe listă, și pe hartă. {min} la scenă.",
-      "Ai zis că ți-a plăcut la {artist}. Cele {min} la scenă chiar așa arată.",
-      "Favorit declarat: {artist}. Dovada: {min} la scenă.",
-      "Unii doar spun că le place {artist}. Tu ai stat {min}.",
-    ],
-  },
-  {
-    when: (c) => c.topIsNotFavorite && c.topMinutes >= 2,
-    texts: [
-      "Ai bifat alți favoriți, dar cele {min} la {artist} spun altceva.",
-      "La favoriți ai trecut pe altcineva. Harta zice {artist}: {min}.",
     ],
   },
   {

@@ -51,11 +51,11 @@ export default function UploadPage() {
       }
     >
       <label
-        className={`flex cursor-pointer flex-col items-center gap-4 rounded-3xl border-2 border-hartie/40 bg-noapte px-6 text-center has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-sodiu ${
+        className={`flex cursor-pointer flex-col items-center gap-4 rounded-3xl border-2 border-hartie/40 bg-noapte px-6 text-center has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-verde ${
           photos.length > 0 ? "py-5" : "py-12"
         }`}
       >
-        <DotSymbol name="camera" className={`text-sodiu ${photos.length > 0 ? "w-12" : "w-24"}`} />
+        <DotSymbol name="camera" className={`text-verde ${photos.length > 0 ? "w-12" : "w-24"}`} />
         <span role="status" className="text-xl font-bold">
           {loading ? "Ne uităm la poze…" : photos.length > 0 ? "Mai adaugă" : "Alege poze sau clipuri"}
         </span>

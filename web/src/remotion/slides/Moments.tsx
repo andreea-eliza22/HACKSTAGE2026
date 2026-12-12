@@ -1,9 +1,15 @@
 // Proprietar: P3.
 import { cu } from "@/lib/fallbackTexts";
-import type { WrappedData } from "@/types/wrapped";
-import { BigText } from "../components/BigText";
+import type { AttendedSet, WrappedData } from "@/types/wrapped";
+import { BigText, fitLine } from "../components/BigText";
 import { MediaFade, Note, Slide } from "../components/Slide";
 import { INK } from "../theme";
+
+/** Cât a stat, sau de unde știm că a fost. */
+function howLong({ minutes, basis }: AttendedSet): string {
+  if (basis === "confirmed") return "confirmat din poze";
+  return basis === "measured" ? `${minutes} min` : `cam ${minutes} min`;
+}
 
 export function Moments({ stats, texts, media }: WrappedData) {
   // Altă imagine decât la MainStage, dacă avem de unde alege.
@@ -15,18 +21,21 @@ export function Moments({ stats, texts, media }: WrappedData) {
     (clips.length > 0 ? photos[0] : photos[1]) ??
     clips[0] ??
     photos[0];
-  const artists = stats.setsAttended.map((s) => s.artist).slice(0, 3);
+
+  const count = cu(stats.setsAttended.length, "concert", "concerte");
 
   return (
     <Slide align="top" behind={<MediaFade item={item} />}>
-      <BigText text="Ai prins" size={112} />
-      <BigText text={cu(stats.setsAttended.length, "moment", "momente")} size={186} delay={8} color={INK.blue} />
-      {artists.length > 0 && (
-        <Note delay={26} size={56} color={INK.sodium} style={{ marginTop: 30 }}>
-          {artists.join(", ")}
-        </Note>
-      )}
-      <Note delay={36} style={{ marginTop: 22 }}>
+      <BigText text="Ai prins" size={120} />
+      <BigText text={count} size={fitLine(count, 240)} delay={8} color={INK.green} />
+      <div style={{ marginTop: 14 }}>
+        {stats.setsAttended.slice(0, 3).map((set, i) => (
+          <Note key={set.artist} delay={24 + i * 6} size={52} style={{ marginTop: 8 }}>
+            {set.artist}, <span style={{ color: INK.pink }}>{howLong(set)}</span>
+          </Note>
+        ))}
+      </div>
+      <Note delay={46} size={44} style={{ marginTop: 26 }}>
         {texts.captions.moments}
       </Note>
     </Slide>

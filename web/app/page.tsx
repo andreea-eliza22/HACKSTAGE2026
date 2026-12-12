@@ -41,8 +41,8 @@ export default function HomePage() {
 
       <div className="flex min-h-112 flex-1 flex-col items-center justify-center text-center">
         <div data-calm>
-          <p className="font-bold text-sodiu">{festival.name}</p>
-          <h1 className="mt-2 font-display text-[3.3rem] leading-none text-balance">
+          <p className="font-bold text-verde">{festival.name}</p>
+          <h1 className="mt-2 font-display text-[3.7rem] leading-[1.2] uppercase text-balance">
             Festivalul tău, în 60 de secunde.
           </h1>
         </div>
@@ -58,7 +58,7 @@ export default function HomePage() {
             onChange={(e) => setName(e.target.value)}
             maxLength={24}
             required
-            className="mt-2 block h-15 w-full rounded-2xl border-2 border-hartie/40 bg-noapte px-6 text-center text-xl font-bold placeholder:font-medium placeholder:text-hartie/55 focus:border-sodiu focus:outline-none"
+            className="mt-2 block h-15 w-full rounded-2xl border-2 border-hartie/40 bg-noapte px-6 text-center text-xl font-bold placeholder:font-medium placeholder:text-hartie/55 focus:border-verde focus:outline-none"
           />
         </label>
 

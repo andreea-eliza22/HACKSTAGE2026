@@ -8,7 +8,7 @@ import { Note, Slide } from "../components/Slide";
 import { INK } from "../theme";
 
 const GAP = 24;
-const AREA = { left: 76, top: 890, width: 928, height: 800 };
+const AREA = { left: 76, top: 960, width: 928, height: 720 };
 
 /** Câte coloane, ca pozele să umple frumos locul. */
 const columnsFor = (count: number) => (count === 1 ? 1 : count <= 4 ? 2 : 3);
@@ -57,9 +57,9 @@ export function Found({ stats, texts, media }: WrappedData) {
         </div>
       }
     >
-      <BigText text="Fotografii te-au surprins" size={104} />
-      <BigText text={times} size={230} delay={18} color={INK.sodium} style={{ marginTop: 14 }} />
-      <Note delay={40} style={{ marginTop: 26 }}>
+      <BigText text="Fotografii te-au surprins" size={108} />
+      <BigText text={times} size={250} delay={18} color={INK.green} />
+      <Note delay={40} style={{ marginTop: 4 }}>
         {texts.captions.found}
       </Note>
     </Slide>

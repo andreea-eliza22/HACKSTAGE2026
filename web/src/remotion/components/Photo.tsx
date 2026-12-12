@@ -3,7 +3,7 @@
 import { useState, type CSSProperties } from "react";
 import { Img } from "remotion";
 
-function small(src: string, width: 640 | 1080) {
+export function small(src: string, width: 640 | 1080) {
   return src.startsWith("https://") ? `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75` : src;
 }
 

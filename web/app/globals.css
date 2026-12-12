@@ -1,35 +1,36 @@
-/* Proprietar: P3. Tema vizuală. Culorile devin clase Tailwind: bg-jar, text-hartie etc. */
+/* Proprietar: P3. Tema vizuală. Culorile devin clase Tailwind: bg-verde, text-hartie etc.
+   Nuanțele Beach, Please! (negru, verde, magenta, auriu, roșu) și NIBIRU (roz). */
 @import "tailwindcss";
 
 @theme {
-  --color-noapte: #0b0a12;
-  --color-hartie: #f5f1ea;
-  --color-jar: #ff5a36;
-  --color-amurg: #ff3d8b;
-  --color-sodiu: #ffb23f;
-  --color-albastru: #5480ff;
-  --color-ultraviolet: #6c4bff;
+  --color-noapte: #050505;
+  --color-hartie: #ffffff;
+  --color-verde: #00ff00;
+  --color-roz: #ffa0d1;
+  --color-magenta: #e24cf8;
+  --color-auriu: #ffc94d;
+  --color-rosu: #ff453a;
 }
 
-/* Același fișier de font ca în video. Google Fonts îl dă fără „ț”, deci nu poate veni din next/font. */
+/* Anton: același fișier ca în video, ca telefonul să-l descarce o singură dată. */
 @font-face {
   font-family: "Crowdr Display";
-  src: url("/fonts/shrikhand-latin.woff2") format("woff2");
+  src: url("/fonts/anton-latin.woff2") format("woff2");
   font-display: swap;
   unicode-range: U+0000-00FF, U+2000-206F;
 }
 
 @font-face {
   font-family: "Crowdr Display";
-  src: url("/fonts/shrikhand-latin-ext.woff2") format("woff2");
+  src: url("/fonts/anton-latin-ext.woff2") format("woff2");
   font-display: swap;
   unicode-range: U+0100-02FF;
 }
 
 /* inline: font-sans vine din next/font, pe <html>. */
 @theme inline {
-  --font-display: "Crowdr Display", serif;
-  --font-sans: var(--font-bricolage);
+  --font-display: "Crowdr Display", Impact, sans-serif;
+  --font-sans: var(--font-geist);
 }
 
 :root {
@@ -47,16 +48,16 @@ body {
     env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   background: var(--color-noapte);
   color: var(--color-hartie);
-  font-family: var(--font-bricolage), sans-serif;
+  font-family: var(--font-geist), sans-serif;
 }
 
 ::selection {
-  background: var(--color-sodiu);
+  background: var(--color-verde);
   color: var(--color-noapte);
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-sodiu);
+  outline: 3px solid var(--color-verde);
   outline-offset: 3px;
 }
 
@@ -90,7 +91,7 @@ body {
   min-height: 3.75rem;
   align-items: center;
   justify-content: center;
-  border: 2px solid rgb(245 241 234 / 0.4);
+  border: 2px solid rgb(255 255 255 / 0.4);
   border-radius: 1rem;
   padding: 0.75rem 1.5rem;
   background: var(--color-noapte);
@@ -107,7 +108,7 @@ body {
   justify-content: center;
   border-radius: 1rem;
   padding: 0.75rem 1.5rem;
-  background: var(--color-amurg);
+  background: var(--color-verde);
   color: var(--color-noapte);
   font-size: 1.25rem;
   font-weight: 800;
@@ -117,7 +118,7 @@ body {
     background-color 120ms;
 
   &:hover {
-    background: #ff5c9e;
+    background: #7dff7d;
   }
 
   &:active {
@@ -126,7 +127,7 @@ body {
 
   &:disabled {
     cursor: not-allowed;
-    background: #4a2238;
-    color: rgb(245 241 234 / 0.6);
+    background: #123812;
+    color: rgb(255 255 255 / 0.6);
   }
 }

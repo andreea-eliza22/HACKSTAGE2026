@@ -16,6 +16,9 @@ Hugging Face Spaces.
 | `POST /classify` | `files`: până la 20 de poze | `{items: [{name, category, quality, faces}]}` |
 | `POST /texts` | `WrappedStats` | `{persona \| null, captions}` |
 
+`sure` e `false` la pozele cu scor între `MAYBE_THRESHOLD` și `MATCH_THRESHOLD`: site-ul întreabă
+„Ești tu?” și nu le bifează singur.
+
 La 422, `detail.code` e `no_face`, `multiple_faces` sau `bad_image`. Site-ul nu apelează rutele
 direct, ci prin `web/src/lib/api.ts`, care are și mesajele pentru om.
 

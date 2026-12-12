@@ -2,7 +2,7 @@
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { INK } from "../theme";
 
-const DOTS = [INK.pink, INK.sodium, INK.blue];
+const DOTS = [INK.green, INK.pink, INK.magenta];
 
 export function WrappedTransitionScreen() {
   const frame = useCurrentFrame();

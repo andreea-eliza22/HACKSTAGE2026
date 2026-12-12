@@ -1,7 +1,7 @@
 // Piesele din care e făcut fiecare slide. Fundalul din puncte stă în Wrapped.tsx, pe tot video-ul.
 import type { CSSProperties, ReactNode } from "react";
 import { AbsoluteFill, interpolate, OffthreadVideo, useCurrentFrame, useVideoConfig } from "remotion";
-import type { MediaItem } from "@/types/wrapped";
+import type { MediaItem, WrappedStats } from "@/types/wrapped";
 import { body } from "../fonts";
 import { INK, SAFE_BOTTOM } from "../theme";
 import { Photo } from "./Photo";
@@ -52,7 +52,7 @@ export function Note({ children, delay = 30, size = 50, color = INK.paper, style
       style={{
         maxWidth: 880,
         fontFamily: body,
-        fontWeight: 800,
+        fontWeight: 700,
         fontSize: size,
         lineHeight: 1.25,
         textWrap: "balance",
@@ -63,6 +63,20 @@ export function Note({ children, delay = 30, size = 50, color = INK.paper, style
     >
       {children}
     </div>
+  );
+}
+
+/** De unde știm minutele, scris mic sub text. */
+export function Source({ stats }: { stats: WrappedStats }) {
+  const text = stats.simulated
+    ? "Date de locație simulate"
+    : stats.coveragePct < 90
+      ? `Din locația ta, pe baza a ${stats.coveragePct}% din timp`
+      : "Din locația ta";
+  return (
+    <Note delay={44} size={36} style={{ marginTop: 26, opacity: 0.75 }}>
+      {text}
+    </Note>
   );
 }
 

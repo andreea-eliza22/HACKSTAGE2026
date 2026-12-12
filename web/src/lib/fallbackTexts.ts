@@ -2,7 +2,7 @@
 // răspunde sau când validatorul respinge un text. Doar cifre din stats, nimic inventat.
 import lineup from "@/data/lineup.json";
 import { CAPTIONS, PERSONA, type Context, type Situation } from "@/lib/textTemplates";
-import type { WrappedStats, WrappedTexts } from "@/types/wrapped";
+import type { AttendedSet, WrappedStats, WrappedTexts } from "@/types/wrapped";
 
 /** „1 minut”, „19 minute”, „20 de minute” */
 export function cu(n: number, unu: string, multe: string): string {
@@ -12,11 +12,17 @@ export function cu(n: number, unu: string, multe: string): string {
   return `${n} ${de}${multe}`;
 }
 
+/** „50 de minute”, „cam 50 de minute” când e estimat; nimic când știm doar că a fost. */
+export function minutesText({ minutes, basis }: Pick<AttendedSet, "minutes" | "basis">): string | undefined {
+  if (basis === "confirmed") return undefined;
+  return `${basis === "estimated" ? "cam " : ""}${cu(minutes, "minut", "minute")}`;
+}
+
 const byStart = [...lineup].sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
 const findShow = (artist?: string) => lineup.find((show) => show.artist === artist);
 
 function describe(stats: WrappedStats) {
-  const sets = [...stats.setsAttended].sort((a, b) => b.minutes - a.minutes);
+  const sets = stats.setsAttended;
   const stage = stats.zones.find((z) => z.kind === "stage");
   const setsAtStage = sets.filter((s) => s.stage === stage?.zoneId);
   const [top] = sets;
@@ -24,7 +30,6 @@ function describe(stats: WrappedStats) {
   const saw = (artist?: string) => sets.some((s) => s.artist === artist);
   const genres = new Set(sets.map((s) => findShow(s.artist)?.genre));
   const zoneMinutes = stats.zones.reduce((sum, z) => sum + z.minutes, 0);
-  const setMinutes = sets.reduce((sum, s) => sum + s.minutes, 0);
   const topMinutes = top?.minutes ?? 0;
 
   const context: Context = {
@@ -42,21 +47,20 @@ function describe(stats: WrappedStats) {
     oneGenre: genres.size === 1 && !genres.has(undefined),
     topMinutes,
     almostWholeTop:
-      !!show && topMinutes >= (0.9 * (Date.parse(show.end) - Date.parse(show.start))) / 60_000,
-    // Din stats știm doar câte minute au avut favoriții la un loc. Dacă sunt mai multe decât toate
-    // celelalte concerte, primul e sigur printre ei; dacă sunt mai puține decât ale lui, sigur nu.
-    topIsFavorite: stats.favoriteArtistMinutes > setMinutes - topMinutes,
-    topIsNotFavorite: stats.favoriteArtistMinutes < topMinutes,
-    topGenre: show?.genre === stats.topGenre ? show.genre : undefined,
+      !!show &&
+      top.basis === "measured" &&
+      topMinutes >= (0.9 * (Date.parse(show.end) - Date.parse(show.start))) / 60_000,
+    topGenre: show?.genre === stats.topGenre ? show?.genre : undefined,
   };
 
   const words: Record<string, string | undefined> = {
     artist: top?.artist,
-    min: top && cu(top.minutes, "minut", "minute"),
+    min: top && minutesText(top),
     scena: stage?.name,
     // Doar dacă a fost măcar un sfert din timpul de la scenă, nu dacă omul a trecut pe acolo un minut.
     artistScena: setsAtStage.find((s) => s.minutes >= (stage?.minutes ?? 0) / 4)?.artist,
-    gen: top && stats.topGenre,
+    piesa: stats.favoriteArtist?.song,
+    gen: stats.topGenre,
     altGen: [...genres].find((genre) => genre && genre !== stats.topGenre),
   };
   return { context, words };
@@ -76,8 +80,7 @@ export function fallbackTexts(stats: WrappedStats): WrappedTexts {
 
   const pick = (slide: string, situations: Situation[]) => {
     const matching = situations.filter(({ when }) => !when || when(context));
-    const only = matching.filter((situation) => situation.only);
-    const texts = (only.length ? only : matching)
+    const texts = matching
       .flatMap((situation) => situation.texts)
       .filter((text) => [...text.matchAll(/\{(\w+)\}/g)].every(([, word]) => words[word]));
     const text = texts[hash(seed + slide) % texts.length] ?? "";
@@ -85,12 +88,12 @@ export function fallbackTexts(stats: WrappedStats): WrappedTexts {
   };
 
   return {
-    persona: { artist: words.artist ?? stats.festivalName, reason: pick("reason", PERSONA) },
+    persona: { artist: words.artist ?? "", reason: pick("reason", PERSONA) },
     captions: {
       ...Object.fromEntries(
         Object.entries(CAPTIONS).map(([slide, situations]) => [slide, pick(slide, situations)]),
       ),
-      persona: `Genul tău: ${stats.topGenre}.`,
+      persona: stats.topGenre ? `Genul tău: ${stats.topGenre}.` : "",
       outro: "Ne vedem la următorul.",
     },
   };

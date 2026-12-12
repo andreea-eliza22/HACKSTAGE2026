@@ -128,7 +128,7 @@ export function TrackRecorder() {
         ← Înapoi
       </Link>
 
-      <h1 data-calm className="font-display text-[2.6rem] leading-none">
+      <h1 data-calm className="font-display text-[2.9rem] leading-[1.28] uppercase">
         Traseul tău
       </h1>
 
@@ -161,7 +161,7 @@ export function TrackRecorder() {
                   aria-pressed={currentZone === id}
                   className={`flex min-h-18 w-full cursor-pointer flex-col justify-center rounded-2xl border-2 px-4 py-2 text-left text-lg leading-tight font-bold disabled:cursor-default ${
                     currentZone === id
-                      ? "border-sodiu bg-sodiu text-noapte"
+                      ? "border-verde bg-verde text-noapte"
                       : "border-hartie/30 bg-noapte text-hartie"
                   }`}
                 >

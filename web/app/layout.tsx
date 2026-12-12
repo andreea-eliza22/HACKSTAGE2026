@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque } from "next/font/google";
+import { Geist } from "next/font/google";
 import { InstallBar } from "@/components/InstallBar";
 import "./globals.css";
 
 // latin-ext conține diacriticele românești.
-const body = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin", "latin-ext"] });
+const body = Geist({ variable: "--font-geist", subsets: ["latin", "latin-ext"] });
 
 export const metadata: Metadata = {
   title: "CROWDR – Festival Wrapped",
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 // "cover": aplicația ocupă tot ecranul; globals.css ține conținutul departe de cameră și de margini.
-export const viewport: Viewport = { themeColor: "#0B0A12", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#050505", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

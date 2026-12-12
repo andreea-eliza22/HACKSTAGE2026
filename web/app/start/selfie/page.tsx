@@ -10,10 +10,12 @@ import { useSessionStore } from "@/lib/session";
 
 export default function SelfiePage() {
   const router = useRouter();
-  const { selfiePreviewUrl, matchedPhotos, setSelfieResult } = useSessionStore();
+  const { selfiePreviewUrl, foundPhotos, setSelfieResult } = useSessionStore();
   const [preview, setPreview] = useState<string | null>(selfiePreviewUrl);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const sure = foundPhotos.filter((photo) => photo.sure !== false).length;
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -47,14 +49,14 @@ export default function SelfiePage() {
       footer={
         <>
           <button
-            onClick={() => router.push("/start/artists")}
+            onClick={() => router.push(foundPhotos.length ? "/start/confirm" : "/start/upload")}
             disabled={!preview || loading || !!error}
             className="w-full btn-main"
           >
             Continuă →
           </button>
           <button
-            onClick={() => router.push("/start/artists")}
+            onClick={() => router.push("/start/upload")}
             className="w-full cursor-pointer py-3 font-bold underline underline-offset-4"
           >
             Sari peste acest pas
@@ -63,7 +65,7 @@ export default function SelfiePage() {
       }
     >
       <div className="flex flex-col items-center">
-        <label className="group relative flex size-64 cursor-pointer items-center justify-center rounded-full transition active:scale-97 has-focus-visible:outline-3 has-focus-visible:outline-offset-6 has-focus-visible:outline-sodiu">
+        <label className="group relative flex size-64 cursor-pointer items-center justify-center rounded-full transition active:scale-97 has-focus-visible:outline-3 has-focus-visible:outline-offset-6 has-focus-visible:outline-verde">
           {/* rama din puncte se rotește încet; mai repede cât căutăm */}
           <svg
             viewBox="0 0 256 256"
@@ -76,7 +78,7 @@ export default function SelfiePage() {
               cy={128}
               r={122}
               fill="none"
-              stroke="var(--color-sodiu)"
+              stroke="var(--color-verde)"
               strokeWidth={8}
               strokeLinecap="round"
               pathLength={480}
@@ -98,20 +100,22 @@ export default function SelfiePage() {
 
         <div className="mt-6 min-h-14 max-w-80 text-center text-lg font-bold text-balance">
           {loading && (
-            <p role="status" className="text-sodiu">
+            <p role="status" className="text-verde">
               Căutăm pozele tale în arhivă…
             </p>
           )}
           {error && (
-            <p role="alert" className="text-[#ff8f75]">
+            <p role="alert" className="text-rosu">
               {error}
             </p>
           )}
           {!loading && !error && preview && (
             <p role="status">
-              {matchedPhotos.length
-                ? `Te-am găsit de ${cu(matchedPhotos.length, "dată", "ori")} în arhivă!`
-                : "Nu te-am găsit în arhivă. Poți încerca alt selfie sau poți continua fără."}
+              {sure
+                ? `Te-am găsit ${sure === 1 ? "o dată" : `de ${cu(sure, "dată", "ori")}`} în arhivă!`
+                : foundPhotos.length
+                  ? "Am găsit câteva poze în care s-ar putea să fii tu."
+                  : "Nu te-am găsit în arhivă. Poți încerca alt selfie sau poți continua fără."}
             </p>
           )}
         </div>

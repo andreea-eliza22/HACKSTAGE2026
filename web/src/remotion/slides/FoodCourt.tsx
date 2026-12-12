@@ -3,25 +3,26 @@ import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { DotSymbol } from "@/components/scena/DotSymbol";
 import type { SymbolName } from "@/components/scena/symbols";
 import type { WrappedData } from "@/types/wrapped";
-import { BigText } from "../components/BigText";
-import { Note, Slide } from "../components/Slide";
+import { BigText, fitLine } from "../components/BigText";
+import { Note, Slide, Source } from "../components/Slide";
 import { INK } from "../theme";
 import { formatMinutes } from "./MainStage";
 
 const FALL = 2350; // pixeli, de deasupra ecranului până sub el
 const RAIN: { name: SymbolName; color: string; left: number; start: number; seconds: number }[] = [
-  { name: "fries", color: INK.sodium, left: 70, start: 0.18, seconds: 6.5 },
-  { name: "cup", color: INK.blue, left: 800, start: 0.3, seconds: 6 },
+  { name: "fries", color: INK.green, left: 70, start: 0.18, seconds: 6.5 },
+  { name: "cup", color: INK.magenta, left: 800, start: 0.3, seconds: 6 },
   { name: "burger", color: INK.pink, left: 430, start: 0.02, seconds: 7 },
   { name: "fries", color: INK.pink, left: 770, start: 0.82, seconds: 6.5 },
-  { name: "cup", color: INK.sodium, left: 110, start: 0.74, seconds: 6 },
-  { name: "burger", color: INK.blue, left: 440, start: 0.6, seconds: 7 },
+  { name: "cup", color: INK.green, left: 110, start: 0.74, seconds: 6 },
+  { name: "burger", color: INK.magenta, left: 440, start: 0.6, seconds: 7 },
 ];
 
 export function FoodCourt({ stats, texts }: WrappedData) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const food = stats.zones.find((z) => z.kind === "food");
+  const time = formatMinutes(food?.minutes ?? 0);
 
   return (
     <Slide
@@ -34,6 +35,7 @@ export function FoodCourt({ stats, texts }: WrappedData) {
             key={i}
             name={name}
             color={color}
+            tilt={i % 2 ? 12 : -12}
             style={{
               position: "absolute",
               left,
@@ -46,9 +48,10 @@ export function FoodCourt({ stats, texts }: WrappedData) {
         );
       })}
     >
-      <BigText text={formatMinutes(food?.minutes ?? 0)} size={196} color={INK.sodium} />
-      <BigText text={`la ${food?.name ?? "Food Court"}`} size={112} delay={14} />
-      <Note style={{ marginTop: 34 }}>{texts.captions.foodCourt ?? texts.captions.food}</Note>
+      <BigText text={time} size={fitLine(time, 240)} color={INK.pink} />
+      <BigText text={`la ${food?.name ?? "Food Court"}`} size={130} delay={14} />
+      <Note style={{ marginTop: 34 }}>{texts.captions.foodCourt}</Note>
+      <Source stats={stats} />
     </Slide>
   );
 }
