@@ -1,23 +1,38 @@
-/* Proprietar: P3. Tema vizuală. Culorile devin clase Tailwind: bg-jar, text-hartie etc. */
+/* Proprietar: P3. Tema vizuală AFTERGLOW (Beach, Please! + NIBIRU). */
 @import "tailwindcss";
 
 @theme {
-  --color-noapte: #0b0a12;
-  --color-hartie: #f5f1ea;
-  --color-jar: #ff5a36;
-  --color-amurg: #ff3d8b;
-  --color-sodiu: #ffb23f;
-  --color-ultraviolet: #6c4bff;
+  /* Beach, Please! */
+  --color-bp-bg: #050505;
+  --color-bp-surface: #0c0d0c;
+  --color-bp-surface-2: #161816;
+  --color-bp-surface-3: #232523;
+  --color-bp-green: #00ff00;
+  --color-bp-magenta: #e24cf8;
+  --color-bp-gold: #ffc94d;
+  --color-bp-red: #ff453a;
+
+  /* NIBIRU */
+  --color-nibiru-pink: #ffa0d1;
+  --color-nibiru-pink-text: #ffa4d7;
+
+  /* Alias-uri păstrate temporar ca să nu crape paginile vechi */
+  --color-noapte: #050505;
+  --color-hartie: #ffffff;
+  --color-jar: #00ff00;
+  --color-amurg: #ffa0d1;
+  --color-sodiu: #ffc94d;
+  --color-ultraviolet: #e24cf8;
 }
 
 /* inline: fonturile vin din next/font, pe <html>. Clase: font-display, font-sans. */
 @theme inline {
-  --font-display: var(--font-bricolage);
-  --font-sans: var(--font-inter);
+  --font-display: var(--font-anton);
+  --font-sans: var(--font-geist);
 }
 
 body {
-  background: var(--color-noapte);
-  color: var(--color-hartie);
-  font-family: var(--font-inter), sans-serif;
+  background: var(--color-bp-bg);
+  color: #ffffff;
+  font-family: var(--font-geist), sans-serif;
 }
