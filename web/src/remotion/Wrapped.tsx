@@ -1,6 +1,7 @@
 // Proprietar: P3. Compoziția principală: 1080 × 1920, 30 fps.
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
+import { slide } from "@remotion/transitions/slide";
 import { Fragment } from "react";
 import { AbsoluteFill } from "remotion";
 import type { WrappedData } from "@/types/wrapped";
@@ -60,7 +61,7 @@ export function Wrapped(data: WrappedData) {
           <Fragment key={id}>
             {i > 0 && (
               <TransitionSeries.Transition
-                presentation={fade()}
+                presentation={i % 2 === 1 ? slide({ direction: "from-right" }) : fade()}
                 timing={linearTiming({ durationInFrames: TRANSITION })}
               />
             )}
