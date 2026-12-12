@@ -1,0 +1,94 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useSessionStore, type MatchedPhoto } from "@/lib/session";
+
+export default function SelfiePage() {
+  const router = useRouter();
+  const { selfiePreviewUrl, setSelfieResult } = useSessionStore();
+  const [preview, setPreview] = useState<string | null>(selfiePreviewUrl);
+  const [loading, setLoading] = useState(false);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    setLoading(true);
+
+    try {
+      // TODO: înlocuiește cu apelul real din api.ts: const matches = await matchSelfie(file);
+      await new Promise((r) => setTimeout(r, 800));
+      const mockMatches: MatchedPhoto[] = [
+        { id: "m1", url, stage: "main", score: 0.92 },
+      ];
+      setSelfieResult(url, mockMatches);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <main className="min-h-dvh bg-[#0B0A12] text-[#F5F1EA] flex flex-col justify-between px-6 py-8 max-w-md mx-auto">
+      <div>
+        <p className="text-xs uppercase tracking-widest text-[#FFB23F] mb-2">
+          Pasul 2 din 4
+        </p>
+        <h1 className="text-3xl font-bold">Fă un selfie rapid</h1>
+        <p className="mt-2 text-sm text-[#F5F1EA]/70">
+          Îl folosim ca să te găsim automat în pozele făcute de fotografi.
+        </p>
+
+        <div className="mt-8 flex flex-col items-center">
+          <label className="w-60 h-60 rounded-full border-2 border-dashed border-[#FF5A36]/70 bg-white/5 flex flex-col items-center justify-center overflow-hidden cursor-pointer active:scale-95 transition">
+            {preview ? (
+              <img
+                src={preview}
+                alt="Selfie preview"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="text-center px-4">
+                <span className="text-4xl block mb-2">📸</span>
+                <span className="text-sm font-semibold">
+                  Apasă pentru cameră
+                </span>
+              </div>
+            )}
+            <input
+              type="file"
+              accept="image/*"
+              capture="user"
+              onChange={handleFileChange}
+              className="hidden"
+            />
+          </label>
+
+          {loading && (
+            <p className="mt-4 text-sm text-[#FFB23F] animate-pulse">
+              Căutăm pozele tale în arhivă...
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="space-y-3 pt-6">
+        <button
+          onClick={() => router.push("/start/artists")}
+          disabled={!preview || loading}
+          className="w-full py-4 rounded-2xl font-bold text-base bg-gradient-to-r from-[#FF5A36] to-[#FF3D8B] disabled:opacity-40 active:scale-[0.98] transition"
+        >
+          Continuă →
+        </button>
+        <button
+          onClick={() => router.push("/start/artists")}
+          className="w-full py-3 rounded-2xl text-sm text-[#F5F1EA]/60"
+        >
+          Sari peste acest pas
+        </button>
+      </div>
+    </main>
+  );
+}

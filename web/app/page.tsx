@@ -1,20 +1,61 @@
-// Proprietar: P2. Ecranul de start; deocamdată doar un punct de plecare.
-// De făcut: câmpul pentru poreclă, butonul „Începe” spre /start/consent, apel getArchiveInfo().
-import Link from "next/link";
+"use client";
 
-export default function Home() {
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import festival from "@/data/festival.json";
+import { useSessionStore } from "@/lib/session";
+
+export default function HomePage() {
+  const router = useRouter();
+  const { nickname, setNickname } = useSessionStore();
+  const [name, setName] = useState(nickname);
+
+  const handleStart = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    setNickname(name.trim());
+    router.push("/start/consent");
+  };
+
   return (
-    <main className="flex flex-1 flex-col justify-between p-6">
-      <p className="font-display text-xl font-extrabold">CROWDR</p>
-      <h1 className="max-w-md font-display text-6xl leading-[0.95] font-extrabold text-balance">
-        Festivalul tău, într-un singur video.
-      </h1>
-      <Link
-        href="/wrapped"
-        className="bg-jar px-6 py-5 text-center font-display text-2xl font-bold text-noapte"
-      >
-        Vezi Wrapped-ul de probă
-      </Link>
+    <main className="min-h-dvh bg-[#0B0A12] text-[#F5F1EA] flex flex-col justify-between px-6 py-10 max-w-md mx-auto">
+      <div className="pt-8">
+        <span className="inline-block text-xs font-semibold tracking-widest uppercase px-3 py-1 rounded-full bg-[#6C4BFF]/20 text-[#FFB23F] mb-4">
+          {festival.name}
+        </span>
+        <h1 className="text-4xl font-extrabold leading-tight tracking-tight">
+          Festivalul tău, <span className="text-[#FF5A36]">în 60 de secunde.</span>
+        </h1>
+        <p className="mt-4 text-[#F5F1EA]/70 text-base">
+          Găsim pozele în care apari, calculăm pe unde ai stat și îți generăm un
+          Wrapped personalizat de dat mai departe.
+        </p>
+      </div>
+
+      <form onSubmit={handleStart} className="space-y-4 pb-2">
+        <div>
+          <label className="block text-sm text-[#F5F1EA]/80 mb-2">
+            Cum vrei să apari în Wrapped?
+          </label>
+          <input
+            type="text"
+            placeholder="Ex: Alex, Maria..."
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={24}
+            required
+            className="w-full rounded-2xl bg-white/10 border border-white/15 px-4 py-4 text-lg text-white placeholder:text-white/40 focus:outline-none focus:border-[#FF5A36]"
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={!name.trim()}
+          className="w-full py-4 rounded-2xl font-bold text-lg bg-gradient-to-r from-[#FF5A36] to-[#FF3D8B] text-white disabled:opacity-40 active:scale-[0.98] transition"
+        >
+          Începe →
+        </button>
+      </form>
     </main>
   );
 }
