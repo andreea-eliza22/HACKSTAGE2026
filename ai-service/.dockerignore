@@ -1,0 +1,5 @@
+data/
+tests/
+models/
+.env*
+**/__pycache__/
