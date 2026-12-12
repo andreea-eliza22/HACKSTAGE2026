@@ -1,0 +1,45 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "id": "entrance", "name": "Intrarea", "kind": "other" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[26.1000, 44.4300], [26.1010, 44.4300], [26.1010, 44.4310], [26.1000, 44.4310], [26.1000, 44.4300]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "main", "name": "Main Stage", "kind": "stage" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[26.1015, 44.4300], [26.1030, 44.4300], [26.1030, 44.4315], [26.1015, 44.4315], [26.1015, 44.4300]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "code", "name": "Zona de cod", "kind": "other" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[26.1015, 44.4320], [26.1030, 44.4320], [26.1030, 44.4335], [26.1015, 44.4335], [26.1015, 44.4320]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "food", "name": "Food Court", "kind": "food" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[26.1035, 44.4300], [26.1045, 44.4300], [26.1045, 44.4315], [26.1035, 44.4315], [26.1035, 44.4300]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "chill", "name": "Chill", "kind": "chill" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[26.1035, 44.4320], [26.1045, 44.4320], [26.1045, 44.4335], [26.1035, 44.4335], [26.1035, 44.4320]]]
+      }
+    }
+  ]
+}
