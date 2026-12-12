@@ -27,7 +27,7 @@ export function computeStats(session: UserSession, track: Track = emptyTrack): W
       .filter(({ id }) => session.favoriteArtistIds.includes(id))
       .reduce((sum, { minutes }) => sum + minutes, 0),
     topGenre: pickTopGenre(sets, session.favoriteArtistIds),
-    groupPhotos: session.uploadedPhotos.filter(({ faces = 0 }) => faces >= 3).length,
+    groupPhotos: session.uploadedPhotos.filter(({ category }) => category === "friends").length,
     archiveMatches: session.matchedPhotos.length,
     simulated,
   };

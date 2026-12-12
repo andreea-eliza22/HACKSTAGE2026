@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ApiError, matchSelfie } from "@/lib/api";
+import { cu } from "@/lib/fallbackTexts";
 import { useSessionStore } from "@/lib/session";
 
 export default function SelfiePage() {
@@ -18,7 +19,6 @@ export default function SelfiePage() {
 
     const url = URL.createObjectURL(file);
     setPreview(url);
-    setError(null);
     setLoading(true);
     setError(null);
 
@@ -26,6 +26,7 @@ export default function SelfiePage() {
       const matches = await matchSelfie(file);
       setSelfieResult(url, matches);
     } catch (err) {
+      setSelfieResult(url, []); // altfel rămân pozele găsite la selfie-ul dinainte
       setError(
         err instanceof ApiError
           ? err.message
@@ -79,14 +80,16 @@ export default function SelfiePage() {
           )}
 
           {error && (
-            <p className="mt-4 text-sm text-center text-[#FF5A36] bg-[#FF5A36]/10 px-4 py-2 rounded-xl">
+            <p role="alert" className="mt-4 text-sm text-center text-[#FF5A36] bg-[#FF5A36]/10 px-4 py-2 rounded-xl">
               {error}
             </p>
           )}
 
           {!loading && !error && preview && (
-            <p className="mt-4 text-sm text-emerald-400">
-              Am găsit {matchedPhotos.length} apariții în arhivă!
+            <p role="status" className="mt-4 text-sm text-center text-emerald-400">
+              {matchedPhotos.length
+                ? `Te-am găsit de ${cu(matchedPhotos.length, "dată", "ori")} în arhivă!`
+                : "Nu te-am găsit în arhivă. Poți încerca alt selfie sau poți continua fără."}
             </p>
           )}
         </div>
