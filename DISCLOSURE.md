@@ -38,5 +38,6 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2. Fiecare completează partea lui 
 |---|---|
 | Arhiva de poze și clipuri | _de completat de P2: cine a făcut-o și cine apare în ea, cu acordul fiecăruia_ |
 | Traseele GPS | `tracks/demo-*.json` sunt simulate și etichetate „date simulate”; cele de la `/live` sunt înregistrate de echipă la eveniment |
-| Conturul clădirii de pe hartă | © OpenStreetMap contributors, ODbL |
+| Desenul hărții (`event-map.webp`) | _de completat de P1: cu ce a fost făcut_ |
+| Coordonatele hărții și ale zonelor | așezate după conturul clădirii din OpenStreetMap, © OpenStreetMap contributors, ODbL |
 | Muzica | _de completat de P3: piesa, autorul, licența_ |

@@ -135,9 +135,10 @@ Ecranul `/live` înregistrează un traseu adevărat prin Halo Events Center (hal
 GPS-ul poate greși mult în interior, deci nu ne bazăm doar pe el: omul apasă pe locul în care a ajuns,
 iar GPS-ul desenează traseul.
 
-- Harta și butoanele vin din `zones.geojson`: Main Stage în nordul halei D1, Food Court și Second
-  Stage pe laturile halei D2. Zonele ies 10 m din clădire, ca eroarea GPS de lângă perete să nu
-  scoată omul din zonă. Conturul clădirii și etichetele sunt în `web/app/live/venue.ts`.
+- Harta e un desen, `web/app/live/event-map.webp`; `venue.ts` leagă pixelii ei de coordonatele GPS.
+  Dacă schimbați desenul, trebuie refăcute și numerele de acolo.
+- Butoanele vin din `zones.geojson`: Main Stage, Bar, Entrance, Food Court și Second Stage, exact ca
+  pe hartă. Zonele ies 10 m din clădire, ca eroarea GPS de lângă perete să nu scoată omul din zonă.
 - Second Stage are id-ul `chill`, ca în `lineup.json` și `archive/metadata.json`. Numele se pot
   schimba oricând, id-urile nu.
 - Pentru statistici: `getVisits(useTrack.getState())` din `web/src/lib/track.ts` întoarce

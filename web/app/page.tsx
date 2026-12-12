@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import festival from "@/data/festival.json";
@@ -55,6 +56,13 @@ export default function HomePage() {
         >
           Începe →
         </button>
+
+        <Link
+          href="/live"
+          className="block w-full rounded-2xl border border-white/15 py-4 text-center text-lg font-bold"
+        >
+          Înregistrează-ți traseul
+        </Link>
       </form>
     </main>
   );
