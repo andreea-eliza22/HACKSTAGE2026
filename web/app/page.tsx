@@ -4,17 +4,19 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import festival from "@/data/festival.json";
-import { getArchiveInfo } from "@/lib/api";
+import { getArchiveInfo, type ArchiveInfo } from "@/lib/api";
+import { cu } from "@/lib/fallbackTexts";
 import { useSessionStore } from "@/lib/session";
 
 export default function HomePage() {
   const router = useRouter();
   const { nickname, setNickname } = useSessionStore();
   const [name, setName] = useState(nickname);
+  const [archive, setArchive] = useState<ArchiveInfo | null>(null);
 
-  // Trezește serverul AI din timp: gratuit, adoarme după 15 minute și pornește greu.
+  // Trezește și serverul AI din timp: gratuit, adoarme după 15 minute și pornește greu.
   useEffect(() => {
-    getArchiveInfo().catch(() => {});
+    getArchiveInfo().then(setArchive).catch(() => null);
   }, []);
 
   const handleStart = (e: React.FormEvent) => {
@@ -34,8 +36,11 @@ export default function HomePage() {
           Festivalul tău, <span className="text-[#FF5A36]">în 60 de secunde.</span>
         </h1>
         <p className="mt-4 text-[#F5F1EA]/70 text-base">
-          Găsim pozele în care apari, calculăm pe unde ai stat și îți generăm un
-          Wrapped personalizat de dat mai departe.
+          {archive?.photos
+            ? `Căutăm prin ${cu(archive.photos, "poză", "poze")}${
+                archive.videos ? ` și ${cu(archive.videos, "clip", "clipuri")}` : ""
+              } ca să îți generăm un Wrapped personalizat.`
+            : "Găsim pozele în care apari, calculăm pe unde ai stat și îți generăm un Wrapped personalizat."}
         </p>
       </div>
 

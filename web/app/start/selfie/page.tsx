@@ -8,10 +8,10 @@ import { useSessionStore } from "@/lib/session";
 
 export default function SelfiePage() {
   const router = useRouter();
-  const { selfiePreviewUrl, setSelfieResult } = useSessionStore();
+  const { selfiePreviewUrl, matchedPhotos, setSelfieResult } = useSessionStore();
   const [preview, setPreview] = useState<string | null>(selfiePreviewUrl);
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -20,20 +20,18 @@ export default function SelfiePage() {
     const url = URL.createObjectURL(file);
     setPreview(url);
     setLoading(true);
-    setMessage(null);
+    setError(null);
 
     try {
       const matches = await matchSelfie(file);
       setSelfieResult(url, matches);
-      setMessage(
-        matches.length
-          ? `Te-am găsit de ${cu(matches.length, "dată", "ori")} în arhivă!`
-          : "Nu te-am găsit în arhivă. Poți încerca alt selfie sau poți continua fără.",
+    } catch (err) {
+      setSelfieResult(url, []); // altfel rămân pozele găsite la selfie-ul dinainte
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : "Nu am putut procesa selfie-ul. Încearcă din nou."
       );
-    } catch (e) {
-      if (!(e instanceof ApiError)) throw e;
-      setSelfieResult(url, []);
-      setMessage(e.message);
     } finally {
       setLoading(false);
     }
@@ -80,9 +78,18 @@ export default function SelfiePage() {
               Căutăm pozele tale în arhivă...
             </p>
           )}
-          {message && (
-            <p role="status" className="mt-4 text-center text-sm text-[#FFB23F]">
-              {message}
+
+          {error && (
+            <p role="alert" className="mt-4 text-sm text-center text-[#FF5A36] bg-[#FF5A36]/10 px-4 py-2 rounded-xl">
+              {error}
+            </p>
+          )}
+
+          {!loading && !error && preview && (
+            <p role="status" className="mt-4 text-sm text-center text-emerald-400">
+              {matchedPhotos.length
+                ? `Te-am găsit de ${cu(matchedPhotos.length, "dată", "ori")} în arhivă!`
+                : "Nu te-am găsit în arhivă. Poți încerca alt selfie sau poți continua fără."}
             </p>
           )}
         </div>
@@ -91,7 +98,7 @@ export default function SelfiePage() {
       <div className="space-y-3 pt-6">
         <button
           onClick={() => router.push("/start/artists")}
-          disabled={!preview || loading}
+          disabled={!preview || loading || !!error}
           className="w-full py-4 rounded-2xl font-bold text-base bg-gradient-to-r from-[#FF5A36] to-[#FF3D8B] disabled:opacity-40 active:scale-[0.98] transition"
         >
           Continuă →
