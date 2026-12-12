@@ -21,10 +21,8 @@ export const FPS = 30;
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
 
-/** Pagina de așteptare dintre slide-uri, în cadre. */
+/** Cât ține tranziția cu reflectoare dintre slide-uri, în cadre. */
 const TRANSITION = 32;
-/** Cu câte secunde o ia înainte mișcarea luminilor într-o tranziție: de aici vine viteza. */
-const RUSH = 11;
 
 type SlideDef = {
   id: SlideId;
@@ -66,14 +64,6 @@ export function getDuration(data: WrappedData) {
   return last.from + last.duration;
 }
 
-/** Timpul luminilor, în secunde: curge normal pe slide-uri și fuge în tranziții, fără salturi. */
-function getLightTime(frame: number, gaps: number[]) {
-  return gaps.reduce((t, start) => {
-    const p = Math.min(1, Math.max(0, (frame - start) / TRANSITION));
-    return t + RUSH * p * p * (3 - 2 * p);
-  }, frame / FPS);
-}
-
 export function Wrapped(data: WrappedData) {
   const frame = useCurrentFrame();
   // Slide-urile le folosesc mai târziu; cerute aici, pozele sunt deja încărcate când apar.
@@ -83,7 +73,7 @@ export function Wrapped(data: WrappedData) {
 
   return (
     <AbsoluteFill style={{ isolation: "isolate", overflow: "hidden", background: INK.night, color: INK.paper }}>
-      <DotField t={getLightTime(frame, gaps)} pitch={27} light={0.75} />
+      <DotField t={frame / FPS} pitch={27} light={0.75} />
 
       {timeline.map(({ id, Slide, from, duration }, i) => (
         <Fragment key={id}>
@@ -91,8 +81,8 @@ export function Wrapped(data: WrappedData) {
             <Slide {...data} />
           </Sequence>
           {i < gaps.length && (
-            <Sequence name="așteptare" from={gaps[i]} durationInFrames={TRANSITION}>
-              <WrappedTransitionScreen />
+            <Sequence name="reflectoare" from={gaps[i]} durationInFrames={TRANSITION}>
+              <WrappedTransitionScreen t={gaps[i] / FPS} />
             </Sequence>
           )}
         </Fragment>

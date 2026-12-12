@@ -65,7 +65,7 @@ export function WrappedPlayer() {
     setTimeout(() => setCopied(false), 2000);
   }
 
-  // Cât timp se scriu textele: cele trei puncte care apar și între slide-uri.
+  // Cât timp se scriu textele: trei puncte care sar.
   if (!data) {
     return (
       <main className="relative isolate flex flex-1 flex-col items-center justify-center gap-8 px-6 text-center">

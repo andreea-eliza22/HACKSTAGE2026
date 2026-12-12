@@ -17,6 +17,16 @@ const LIGHTS = [
   { x: 0.88, ink: MAGENTA, middle: -0.3, reach: 0.26, period: 12, phase: 0.8 },
 ];
 
+/** De unde pornește fiecare lumină și încotro bate la secunda `t`. Unghiul e față de verticală. */
+export function getBeams(w: number, h: number, t: number) {
+  return LIGHTS.map(({ x, ink, middle, reach, period, phase }) => ({
+    ink,
+    x: x * w,
+    y: -h * 0.03,
+    angle: middle + reach * Math.sin(2 * Math.PI * (t / period + phase)),
+  }));
+}
+
 /**
  * Un loc pentru simboluri, deasupra sau sub text, la `gap` puncte de el.
  * `x`: marginea simbolului, 0..1 din ecran; negativ se măsoară din dreapta.
@@ -89,11 +99,7 @@ function drawDots(ctx: CanvasRenderingContext2D, w: number, h: number, t: number
     return 0;
   };
 
-  const beams = LIGHTS.map(({ x, ink, middle, reach, period, phase }) => ({
-    ink,
-    x: x * w,
-    angle: middle + reach * Math.sin(2 * Math.PI * (t / period + phase)),
-  }));
+  const beams = getBeams(w, h, t);
 
   ctx.clearRect(0, 0, w, h);
   for (let row = 0; row < rows; row++) {
@@ -112,7 +118,7 @@ function drawDots(ctx: CanvasRenderingContext2D, w: number, h: number, t: number
 
       for (const beam of beams) {
         const dx = x - beam.x;
-        const dy = y + h * 0.03;
+        const dy = y - beam.y;
         const off = (Math.atan2(dx, dy) - beam.angle) / 0.17;
         const k = Math.exp(-off * off) * Math.max(0, 1 - Math.hypot(dx, dy) / (h * 0.72)) * 0.8 * dim * o.light;
         if (k < 0.01) continue;
