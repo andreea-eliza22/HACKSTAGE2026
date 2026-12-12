@@ -28,6 +28,7 @@ const RUSH = 11;
 type SlideDef = {
   id: SlideId;
   Slide: ComponentType<WrappedData>;
+  /** Cât se poate citi, fără timpul în care îl acoperă luminile. */
   seconds: number;
   /** Un slide fără date nu apare, în loc să arate zero. */
   when?: (stats: WrappedStats) => boolean;
@@ -37,15 +38,15 @@ const hasZone = (kind: ZoneStat["kind"]) => (stats: WrappedStats) => stats.zones
 const hasArtist = (stats: WrappedStats) => !!stats.favoriteArtist;
 
 const ALL_SLIDES: SlideDef[] = [
-  { id: "intro", Slide: Intro, seconds: 3 },
-  { id: "found", Slide: Found, seconds: 5, when: (stats) => stats.archiveMatches > 0 },
-  { id: "mainStage", Slide: MainStage, seconds: 4, when: hasZone("stage") },
-  { id: "persona", Slide: Persona, seconds: 5.5, when: hasArtist },
-  { id: "moments", Slide: Moments, seconds: 4.5, when: hasArtist },
-  { id: "friends", Slide: Friends, seconds: 3.5, when: (stats) => stats.groupPhotos > 0 },
-  { id: "foodCourt", Slide: FoodCourt, seconds: 3.5, when: hasZone("food") },
-  { id: "soundtrack", Slide: Soundtrack, seconds: 4, when: hasArtist },
-  { id: "outro", Slide: Outro, seconds: 5.5 },
+  { id: "intro", Slide: Intro, seconds: 2.3 },
+  { id: "found", Slide: Found, seconds: 3.6, when: (stats) => stats.archiveMatches > 0 },
+  { id: "mainStage", Slide: MainStage, seconds: 2.8, when: hasZone("stage") },
+  { id: "persona", Slide: Persona, seconds: 3.8, when: hasArtist },
+  { id: "moments", Slide: Moments, seconds: 3.4, when: hasArtist },
+  { id: "friends", Slide: Friends, seconds: 2.6, when: (stats) => stats.groupPhotos > 0 },
+  { id: "foodCourt", Slide: FoodCourt, seconds: 2.4, when: hasZone("food") },
+  { id: "soundtrack", Slide: Soundtrack, seconds: 2.8, when: hasArtist },
+  { id: "outro", Slide: Outro, seconds: 4.5 },
 ];
 
 /** Slide-urile care apar și când începe fiecare. Vin unul după altul, fără pauză. */
