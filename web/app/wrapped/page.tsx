@@ -1,5 +1,4 @@
-// Proprietar: P3. Deocamdată redă datele de probă.
-// De făcut: computeStats(session) → generateTexts(stats) → assemble(...) → Player.
+// Proprietar: P3.
 import { WrappedPlayer } from "./WrappedPlayer";
 
 export default function WrappedPage() {

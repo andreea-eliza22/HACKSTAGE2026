@@ -2,24 +2,22 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useSessionStore, type UploadedPhoto } from "@/lib/session";
+import { classifyMedia } from "@/lib/api";
+import { useSessionStore } from "@/lib/session";
 
 export default function UploadPage() {
   const router = useRouter();
   const { uploadedPhotos, setUploadedPhotos } = useSessionStore();
-  const [photos, setPhotos] = useState<UploadedPhoto[]>(uploadedPhotos);
+  const [photos, setPhotos] = useState(uploadedPhotos);
+  const [loading, setLoading] = useState(false);
 
-  const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
     if (!files.length) return;
 
-    const next: UploadedPhoto[] = files.map((file, idx) => ({
-      id: `up-${Date.now()}-${idx}`,
-      url: URL.createObjectURL(file),
-      category: "crowd",
-    }));
-
-    const merged = [...photos, ...next];
+    setLoading(true);
+    const merged = [...photos, ...(await classifyMedia(files))];
+    setLoading(false);
     setPhotos(merged);
     setUploadedPhotos(merged);
   };
@@ -59,7 +57,7 @@ export default function UploadPage() {
             {photos.map((p) => (
               <img
                 key={p.id}
-                src={p.url}
+                src={p.src}
                 alt="Uploaded"
                 className="w-full aspect-square object-cover rounded-xl"
               />
@@ -77,7 +75,8 @@ export default function UploadPage() {
         </button>
         <button
           onClick={handleFinish}
-          className="flex-1 py-4 rounded-2xl font-bold text-base bg-gradient-to-r from-[#FF5A36] to-[#FF3D8B] active:scale-[0.98] transition"
+          disabled={loading}
+          className="flex-1 py-4 rounded-2xl font-bold text-base bg-gradient-to-r from-[#FF5A36] to-[#FF3D8B] disabled:opacity-40 active:scale-[0.98] transition"
         >
           Generează Wrapped ✨
         </button>

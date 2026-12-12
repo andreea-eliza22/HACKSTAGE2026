@@ -2,13 +2,15 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useSessionStore, type MatchedPhoto } from "@/lib/session";
+import { ApiError, matchSelfie } from "@/lib/api";
+import { useSessionStore } from "@/lib/session";
 
 export default function SelfiePage() {
   const router = useRouter();
   const { selfiePreviewUrl, setSelfieResult } = useSessionStore();
   const [preview, setPreview] = useState<string | null>(selfiePreviewUrl);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -17,14 +19,14 @@ export default function SelfiePage() {
     const url = URL.createObjectURL(file);
     setPreview(url);
     setLoading(true);
+    setError(null);
 
     try {
-      // TODO: înlocuiește cu apelul real din api.ts: const matches = await matchSelfie(file);
-      await new Promise((r) => setTimeout(r, 800));
-      const mockMatches: MatchedPhoto[] = [
-        { id: "m1", url, stage: "main", score: 0.92 },
-      ];
-      setSelfieResult(url, mockMatches);
+      setSelfieResult(url, await matchSelfie(file));
+    } catch (e) {
+      if (!(e instanceof ApiError)) throw e;
+      setSelfieResult(url, []);
+      setError(e.message);
     } finally {
       setLoading(false);
     }
@@ -69,6 +71,11 @@ export default function SelfiePage() {
           {loading && (
             <p className="mt-4 text-sm text-[#FFB23F] animate-pulse">
               Căutăm pozele tale în arhivă...
+            </p>
+          )}
+          {error && (
+            <p role="alert" className="mt-4 text-sm text-[#FFB23F]">
+              {error}
             </p>
           )}
         </div>
