@@ -1,36 +1,23 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-
-export interface MatchedPhoto {
-  id: string;
-  url: string;
-  stage?: string;
-  timestamp?: string;
-  score?: number;
-}
-
-export interface UploadedPhoto {
-  id: string;
-  url: string;
-  category?: string;
-}
+import type { MediaItem, MediaMatch } from "@/types/wrapped";
 
 export interface UserSession {
   nickname: string;
   consentFace: boolean;
   consentData: boolean;
   selfiePreviewUrl: string | null;
-  matchedPhotos: MatchedPhoto[];
+  matchedPhotos: MediaMatch[];
   favoriteArtistIds: string[];
-  uploadedPhotos: UploadedPhoto[];
+  uploadedPhotos: MediaItem[];
 }
 
 interface SessionStore extends UserSession {
   setNickname: (nickname: string) => void;
   setConsent: (consentFace: boolean, consentData: boolean) => void;
-  setSelfieResult: (previewUrl: string, matches: MatchedPhoto[]) => void;
+  setSelfieResult: (previewUrl: string, matches: MediaMatch[]) => void;
   toggleFavoriteArtist: (artistId: string) => void;
-  setUploadedPhotos: (photos: UploadedPhoto[]) => void;
+  setUploadedPhotos: (photos: MediaItem[]) => void;
   reset: () => void;
 }
 

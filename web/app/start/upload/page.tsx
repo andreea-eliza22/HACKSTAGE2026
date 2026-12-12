@@ -2,26 +2,29 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useSessionStore, type UploadedPhoto } from "@/lib/session";
+import { classifyMedia } from "@/lib/api";
+import { useSessionStore } from "@/lib/session";
+import type { MediaItem } from "@/types/wrapped";
 
 export default function UploadPage() {
   const router = useRouter();
   const { uploadedPhotos, setUploadedPhotos } = useSessionStore();
-  const [photos, setPhotos] = useState<UploadedPhoto[]>(uploadedPhotos);
+  const [photos, setPhotos] = useState<MediaItem[]>(uploadedPhotos);
+  const [loading, setLoading] = useState(false);
 
-  const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
     if (!files.length) return;
 
-    const next: UploadedPhoto[] = files.map((file, idx) => ({
-      id: `up-${Date.now()}-${idx}`,
-      url: URL.createObjectURL(file),
-      category: "crowd",
-    }));
-
-    const merged = [...photos, ...next];
-    setPhotos(merged);
-    setUploadedPhotos(merged);
+    setLoading(true);
+    try {
+      const classified = await classifyMedia(files);
+      const merged = [...photos, ...classified];
+      setPhotos(merged);
+      setUploadedPhotos(merged);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleFinish = () => {
@@ -37,18 +40,19 @@ export default function UploadPage() {
         </p>
         <h1 className="text-3xl font-bold">Adaugă pozele tale</h1>
         <p className="mt-2 text-sm text-[#F5F1EA]/70">
-          Opțional: încarcă 2–5 poze din galeria telefonului ca să apară în recap.
+          Opțional: încarcă 2–5 poze sau clipuri din galerie ca să apară în recap.
         </p>
 
         <label className="mt-6 block w-full p-6 rounded-2xl border-2 border-dashed border-white/20 bg-white/5 text-center cursor-pointer active:scale-[0.99] transition">
           <span className="text-3xl block mb-1">🖼️</span>
           <span className="text-sm font-semibold">
-            Alege poze din galerie
+            {loading ? "Analizăm pozele..." : "Alege poze sau clipuri"}
           </span>
           <input
             type="file"
-            accept="image/*"
+            accept="image/*,video/*"
             multiple
+            disabled={loading}
             onChange={handleUpload}
             className="hidden"
           />
@@ -57,12 +61,13 @@ export default function UploadPage() {
         {photos.length > 0 && (
           <div className="mt-4 grid grid-cols-3 gap-2">
             {photos.map((p) => (
-              <img
-                key={p.id}
-                src={p.url}
-                alt="Uploaded"
-                className="w-full aspect-square object-cover rounded-xl"
-              />
+              <div key={p.id} className="relative aspect-square rounded-xl overflow-hidden bg-white/10">
+                {p.kind === "video" ? (
+                  <video src={p.src} className="w-full h-full object-cover" muted />
+                ) : (
+                  <img src={p.src} alt="Uploaded" className="w-full h-full object-cover" />
+                )}
+              </div>
             ))}
           </div>
         )}
@@ -77,7 +82,8 @@ export default function UploadPage() {
         </button>
         <button
           onClick={handleFinish}
-          className="flex-1 py-4 rounded-2xl font-bold text-base bg-gradient-to-r from-[#FF5A36] to-[#FF3D8B] active:scale-[0.98] transition"
+          disabled={loading}
+          className="flex-1 py-4 rounded-2xl font-bold text-base bg-gradient-to-r from-[#FF5A36] to-[#FF3D8B] disabled:opacity-40 active:scale-[0.98] transition"
         >
           Generează Wrapped ✨
         </button>
