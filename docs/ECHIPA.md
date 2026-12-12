@@ -139,7 +139,8 @@ GPS-ul poate greși mult în interior, deci nu ne bazăm doar pe el: omul apasă
 iar GPS-ul desenează traseul.
 
 - Harta e un desen, `web/app/live/event-map.webp`; `venue.ts` leagă pixelii ei de coordonatele GPS.
-  Dacă schimbați desenul, trebuie refăcute și numerele de acolo.
+  Dacă schimbați desenul, trebuie refăcute și numerele de acolo. Nordul e în sus.
+- Cine e în zona Entrance apare pe hartă în mijlocul porții, pentru că acolo GPS-ul greșește cu 9 m.
 - Butoanele vin din `zones.geojson`: Main Stage, Bar, Entrance, Food Court și Second Stage, exact ca
   pe hartă. Zonele ies 10 m din clădire, ca eroarea GPS de lângă perete să nu scoată omul din zonă.
 - Second Stage are id-ul `chill`, ca în `lineup.json` și `archive/metadata.json`. Numele se pot
