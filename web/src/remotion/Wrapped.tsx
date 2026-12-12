@@ -1,28 +1,49 @@
 // Proprietar: P3. Compoziția principală: 1080 × 1920, 30 fps.
-// Punct de plecare cu un singur slide; celelalte 7 se adaugă în ./slides și în lista SLIDES.
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
 import { Fragment } from "react";
 import { AbsoluteFill } from "remotion";
 import type { WrappedData } from "@/types/wrapped";
 import { Intro } from "./slides/Intro";
+import { Found } from "./slides/Found";
+import { MainStage } from "./slides/MainStage";
+import { FoodCourt } from "./slides/FoodCourt";
+import { Moments } from "./slides/Moments";
+import { Friends } from "./slides/Friends";
+import { Persona } from "./slides/Persona";
+import { Outro } from "./slides/Outro";
 
 export const FPS = 30;
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
 
 const TRANSITION = 12;
-const SLIDES = [{ id: "intro", Slide: Intro, seconds: 3 }];
 
-// Tranzițiile se suprapun peste slide-uri, deci scurtează totalul.
+const ALL_SLIDES = [
+  { id: "intro", Slide: Intro, seconds: 3 },
+  { id: "found", Slide: Found, seconds: 4 },
+  { id: "mainStage", Slide: MainStage, seconds: 4 },
+  { id: "foodCourt", Slide: FoodCourt, seconds: 3.5 },
+  { id: "moments", Slide: Moments, seconds: 4 },
+  { id: "friends", Slide: Friends, seconds: 3.5 },
+  { id: "persona", Slide: Persona, seconds: 4 },
+  { id: "outro", Slide: Outro, seconds: 4 },
+];
+
 export const DURATION =
-  SLIDES.reduce((sum, s) => sum + s.seconds * FPS, 0) - TRANSITION * (SLIDES.length - 1);
+  ALL_SLIDES.reduce((sum, s) => sum + Math.round(s.seconds * FPS), 0) -
+  TRANSITION * (ALL_SLIDES.length - 1);
 
 export function Wrapped(data: WrappedData) {
+  // Slide-ul Found dispare dacă nu există potriviri în arhivă (fără selfie).
+  const activeSlides = ALL_SLIDES.filter(
+    (s) => s.id !== "found" || data.media.archive.length > 0
+  );
+
   return (
     <AbsoluteFill style={{ backgroundColor: "#0B0A12" }}>
       <TransitionSeries>
-        {SLIDES.map(({ id, Slide, seconds }, i) => (
+        {activeSlides.map(({ id, Slide, seconds }, i) => (
           <Fragment key={id}>
             {i > 0 && (
               <TransitionSeries.Transition
@@ -30,7 +51,7 @@ export function Wrapped(data: WrappedData) {
                 timing={linearTiming({ durationInFrames: TRANSITION })}
               />
             )}
-            <TransitionSeries.Sequence durationInFrames={seconds * FPS}>
+            <TransitionSeries.Sequence durationInFrames={Math.round(seconds * FPS)}>
               <Slide {...data} />
             </TransitionSeries.Sequence>
           </Fragment>
