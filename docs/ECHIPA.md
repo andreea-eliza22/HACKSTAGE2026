@@ -104,7 +104,7 @@ Pozele cu `quality` sub aproximativ 0.3 sunt neclare: marchează-le.
 ## P1 – Serviciul AI
 
 **Folderele tale:** `ai-service/`, `web/src/lib/api.ts`, `web/src/lib/fallbackTexts.ts`,
-`web/src/mocks/api.mock.ts`
+`web/src/mocks/api.mock.ts`, `web/app/live/`, `web/src/lib/track.ts`
 
 `/match`, `/classify`, `/texts`, indexarea arhivei, publicarea serviciului, calibrarea pragului.
 
@@ -126,6 +126,29 @@ Când faceți ecrane noi, țineți cont că în aplicație nu există bara brows
   `<input type="file" accept="image/*" capture="user" />`.
 
 Instalarea merge doar pe adresa publică, cu `https`, nu de pe `localhost` pe telefon.
+
+---
+
+## Traseul real, în pavilion
+
+Ecranul `/live` înregistrează un traseu adevărat prin Halo Events Center (halele D1 și D2, Romexpo).
+GPS-ul poate greși mult în interior, deci nu ne bazăm doar pe el: omul apasă pe locul în care a ajuns,
+iar GPS-ul desenează traseul.
+
+- Harta și butoanele vin din `zones.geojson`: Main Stage în nordul halei D1, Food Court și Second
+  Stage pe laturile halei D2. Zonele ies 10 m din clădire, ca eroarea GPS de lângă perete să nu
+  scoată omul din zonă. Conturul clădirii și etichetele sunt în `web/app/live/venue.ts`.
+- Second Stage are id-ul `chill`, ca în `lineup.json` și `archive/metadata.json`. Numele se pot
+  schimba oricând, id-urile nu.
+- Pentru statistici: `getVisits(useTrack.getState())` din `web/src/lib/track.ts` întoarce
+  `[{ zoneId, start, end }]`. Minutele pe zonă sunt `end - start`, iar un artist a fost văzut dacă
+  intervalul se suprapune cu momentul lui din `lineup.json`, pe aceeași scenă.
+- Cu un traseu înregistrat, `simulated` devine `false`. Fără el, rămâne traseul de probă.
+- Orele din `lineup.json` trebuie să fie cele la care ne plimbăm, altfel nu se potrivește niciun
+  artist. Dacă se mută programul, se mută la fel și `takenAt` din `archive/metadata.json`.
+
+Traseul rămâne pe telefon. Fișierele exportate nu se pun pe Git: repo-ul e public, iar ele arată unde
+a fost cineva și când.
 
 ---
 

@@ -15,7 +15,7 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2. Fiecare completează partea lui 
 |---|---|
 | Ideea și planul tehnic | _de completat_ |
 | Scheletul proiectului, datele și imaginile de probă, documentația | generate cu Claude Code, după planul echipei |
-| `ai-service/`, `web/src/lib/api.ts` (P1) | generate cu Claude Code, după planul echipei |
+| `ai-service/`, `web/src/lib/api.ts`, instalarea pe telefon și înregistrarea traseului (P1) | generate cu Claude Code, după planul echipei |
 | Date, statistici, onboarding (P2) | _de completat_ |
 | Slide-urile și integrarea (P3) | _de completat_ |
 
@@ -37,5 +37,6 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2. Fiecare completează partea lui 
 | Ce | De unde |
 |---|---|
 | Arhiva de poze și clipuri | _de completat de P2: cine a făcut-o și cine apare în ea, cu acordul fiecăruia_ |
-| Traseele GPS | simulate; aplicația le etichetează „date simulate” |
+| Traseele GPS | `tracks/demo-*.json` sunt simulate și etichetate „date simulate”; cele de la `/live` sunt înregistrate de echipă la eveniment |
+| Conturul clădirii de pe hartă | © OpenStreetMap contributors, ODbL |
 | Muzica | _de completat de P3: piesa, autorul, licența_ |
