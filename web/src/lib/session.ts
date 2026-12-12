@@ -1,46 +1,69 @@
-// Proprietar: P2. Starea dintre ecrane. Punct de plecare: extinde-l după nevoie.
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
-import type { MediaItem, MediaMatch } from "@/types/wrapped";
+import { persist, createJSONStorage } from "zustand/middleware";
 
-export type Session = {
+export interface MatchedPhoto {
+  id: string;
+  url: string;
+  stage?: string;
+  timestamp?: string;
+  score?: number;
+}
+
+export interface UploadedPhoto {
+  id: string;
+  url: string;
+  category?: string;
+}
+
+export interface UserSession {
   nickname: string;
-  consent: { faceSearch: boolean; personalMedia: boolean };
-  matches: MediaMatch[]; // ce a rămas bifat după selfie
-  favorites: string[]; // id-uri din lineup.json
-  personal: MediaItem[];
-};
+  consentFace: boolean;
+  consentData: boolean;
+  selfiePreviewUrl: string | null;
+  matchedPhotos: MatchedPhoto[];
+  favoriteArtistIds: string[];
+  uploadedPhotos: UploadedPhoto[];
+}
 
-export const emptySession: Session = {
-  nickname: "",
-  consent: { faceSearch: false, personalMedia: false },
-  matches: [],
-  favorites: [],
-  personal: [],
-};
-
-type SessionStore = Session & {
-  update: (patch: Partial<Session>) => void;
+interface SessionStore extends UserSession {
+  setNickname: (nickname: string) => void;
+  setConsent: (consentFace: boolean, consentData: boolean) => void;
+  setSelfieResult: (previewUrl: string, matches: MatchedPhoto[]) => void;
+  toggleFavoriteArtist: (artistId: string) => void;
+  setUploadedPhotos: (photos: UploadedPhoto[]) => void;
   reset: () => void;
+}
+
+const initialState: UserSession = {
+  nickname: "",
+  consentFace: false,
+  consentData: false,
+  selfiePreviewUrl: null,
+  matchedPhotos: [],
+  favoriteArtistIds: [],
+  uploadedPhotos: [],
 };
 
-export const useSession = create<SessionStore>()(
+export const useSessionStore = create<SessionStore>()(
   persist(
     (set) => ({
-      ...emptySession,
-      update: (patch) => set(patch),
-      reset: () => set(emptySession),
+      ...initialState,
+      setNickname: (nickname) => set({ nickname }),
+      setConsent: (consentFace, consentData) => set({ consentFace, consentData }),
+      setSelfieResult: (selfiePreviewUrl, matchedPhotos) =>
+        set({ selfiePreviewUrl, matchedPhotos }),
+      toggleFavoriteArtist: (artistId) =>
+        set((state) => ({
+          favoriteArtistIds: state.favoriteArtistIds.includes(artistId)
+            ? state.favoriteArtistIds.filter((id) => id !== artistId)
+            : [...state.favoriteArtistIds, artistId],
+        })),
+      setUploadedPhotos: (uploadedPhotos) => set({ uploadedPhotos }),
+      reset: () => set(initialState),
     }),
     {
-      name: "crowdr-session",
+      name: "hackstage-session",
       storage: createJSONStorage(() => sessionStorage),
-      // `personal` nu se salvează: URL-urile blob: nu mai merg după reîncărcarea paginii.
-      partialize: ({ nickname, consent, matches, favorites }) => ({
-        nickname,
-        consent,
-        matches,
-        favorites,
-      }),
-    },
-  ),
+    }
+  )
 );
