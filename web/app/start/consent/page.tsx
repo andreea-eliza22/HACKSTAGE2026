@@ -83,7 +83,7 @@ export default function ConsentPage() {
         <ConsentCard
           symbol="pin"
           title="Statistici și locație"
-          text="Sunt de acord ca pozele pe care le încarc, traseul și statisticile mele să fie folosite pentru Wrapped."
+          text="Sunt de acord ca pozele pe care le încarc, traseul și statisticile mele să fie folosite pentru Wrapped. Statisticile, fără nume și fără poze, ajung și la Microsoft Azure, unde un AI alege textele."
           checked={data}
           onChange={setData}
         />

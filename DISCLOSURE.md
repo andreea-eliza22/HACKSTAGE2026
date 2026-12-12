@@ -8,6 +8,7 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2. Fiecare completează partea lui 
 |---|---|
 | Claude Code (Anthropic) | scrierea codului, vezi mai jos |
 | YuNet și SFace, rulate pe serverul nostru | în aplicație: găsirea omului în arhivă după selfie |
+| gpt-4.1-mini, prin Azure OpenAI | în aplicație: alege, dintre șabloanele noastre, textele care se leagă cel mai bine pentru om. Primește doar statistici, fără nume și fără poze |
 
 ## Ce a fost generat sau asistat de AI
 
@@ -17,7 +18,7 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2. Fiecare completează partea lui 
 | Planul actualizat (confirmarea pozelor, artistul calculat din timp, Soundtrack) | document al echipei; implementat cu Claude Code |
 | Scheletul proiectului, datele și imaginile de probă, documentația | generate cu Claude Code, după planul echipei |
 | `ai-service/`, `web/src/lib/api.ts`, instalarea pe telefon și înregistrarea traseului (P1) | generate cu Claude Code, după planul echipei |
-| Textele din Wrapped (`web/src/lib/textTemplates.ts`) | șabloane scrise cu Claude Code; aplicația le alege după statisticile omului |
+| Textele din Wrapped (`web/src/lib/textTemplates.ts`) | șabloane scrise cu Claude Code; dintre cele adevărate pentru om alege gpt-4.1-mini, iar dacă nu răspunde, aplicația |
 | Aspectul aplicației, ecranul de confirmare a pozelor, calculul artistului preferat și slide-ul Soundtrack | generate cu Claude Code, după alegerile echipei |
 | Date, statistici, onboarding (P2) | _de completat_ |
 | Slide-urile și integrarea (P3) | _de completat_ |
