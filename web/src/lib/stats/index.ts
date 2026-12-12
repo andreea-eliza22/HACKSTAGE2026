@@ -1,68 +1,34 @@
-import type { FeatureCollection, Polygon } from "geojson";
-import festivalData from "@/data/festival.json";
-import lineupData from "@/data/lineup.json";
-import zonesData from "@/data/zones.geojson";
+import festival from "@/data/festival.json";
 import demoTrack from "@/data/tracks/demo-1.json";
-import { computeZoneStats, type TrackPoint, type ZoneStat } from "./zones";
-import { computeScheduleStats, type LineupItem } from "./schedule";
-import type { UserSession } from "../session";
+import type { UserSession } from "@/lib/session";
+import { emptyTrack, getVisits, type Track } from "@/lib/track";
+import type { WrappedStats } from "@/types/wrapped";
+import { computeAttendedSets, pickTopGenre } from "./schedule";
+import { computeZoneStats, visitsFromPoints } from "./zones";
 
-export interface ComputedStats {
-  festivalName: string;
-  nickname: string;
-  totalMinutes: number;
-  topZone: ZoneStat | null;
-  zones: ZoneStat[];
-  attendedShows: LineupItem[];
-  topGenre: string;
-  genreBreakdown: { genre: string; count: number }[];
-  artistClips: string[];
-  matchedPhotosCount: number;
-  uploadedPhotosCount: number;
-  totalMemoriesCount: number;
-  vibeTitle: string;
+/** Locurile alese de om; dacă nu a ales niciunul, cele deduse singure din GPS. */
+function getRecordedVisits(track: Track) {
+  const checkIns = getVisits(track);
+  return checkIns.length > 0 ? checkIns : visitsFromPoints(track.points);
 }
 
-function pickVibeTitle(topZoneId: string | undefined, topGenre: string): string {
-  if (topZoneId === "main") return "Main Stage Legend";
-  if (topZoneId === "code") return "Midnight Coder";
-  if (topZoneId === "food") return "Festival Foodie";
-  if (topZoneId === "chill") return "Chill Master";
-  return `${topGenre.charAt(0).toUpperCase() + topGenre.slice(1)} Explorer`;
-}
-
-export function computeStats(
-  session: UserSession,
-  customTrack?: TrackPoint[]
-): ComputedStats {
-  const track = customTrack ?? (demoTrack as TrackPoint[]);
-  const zones = zonesData as unknown as FeatureCollection<Polygon>;
-  const lineup = lineupData as LineupItem[];
-
-  const zoneStats = computeZoneStats(track, zones);
-  const scheduleStats = computeScheduleStats(
-    track,
-    zones,
-    lineup,
-    session.favoriteArtistIds
-  );
-
-  const matchedPhotosCount = session.matchedPhotos.length;
-  const uploadedPhotosCount = session.uploadedPhotos.length;
+export function computeStats(session: UserSession, track: Track = emptyTrack): WrappedStats {
+  const recorded = getRecordedVisits(track);
+  const simulated = computeZoneStats(recorded).length === 0;
+  const visits = simulated ? visitsFromPoints(demoTrack) : recorded;
+  const sets = computeAttendedSets(visits);
 
   return {
-    festivalName: festivalData.name,
-    nickname: session.nickname || "Festival Guest",
-    totalMinutes: zoneStats.totalMinutes,
-    topZone: zoneStats.topZone,
-    zones: zoneStats.zones,
-    attendedShows: scheduleStats.attendedShows,
-    topGenre: scheduleStats.topGenre,
-    genreBreakdown: scheduleStats.genreBreakdown,
-    artistClips: scheduleStats.artistClips,
-    matchedPhotosCount,
-    uploadedPhotosCount,
-    totalMemoriesCount: matchedPhotosCount + uploadedPhotosCount,
-    vibeTitle: pickVibeTitle(zoneStats.topZone?.id, scheduleStats.topGenre),
+    festivalName: festival.name.replace(/ \d{4}$/, ""), // „HACKSTAGE-ul lui Alex”, fără an
+    daysAttended: new Set(visits.map(({ start }) => start.slice(0, 10))).size,
+    zones: computeZoneStats(visits),
+    setsAttended: sets.map(({ artist, stage, minutes }) => ({ artist, stage, minutes })),
+    favoriteArtistMinutes: sets
+      .filter(({ id }) => session.favoriteArtistIds.includes(id))
+      .reduce((sum, { minutes }) => sum + minutes, 0),
+    topGenre: pickTopGenre(sets, session.favoriteArtistIds),
+    groupPhotos: session.uploadedPhotos.filter(({ faces = 0 }) => faces >= 3).length,
+    archiveMatches: session.matchedPhotos.length,
+    simulated,
   };
 }

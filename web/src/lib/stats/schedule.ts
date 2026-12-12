@@ -1,78 +1,34 @@
-import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
-import { point } from "@turf/helpers";
-import type { FeatureCollection, Polygon } from "geojson";
-import type { TrackPoint } from "./zones";
+import lineup from "@/data/lineup.json";
+import type { Visit } from "@/lib/track";
+import { minutesBetween } from "./zones";
 
-export interface LineupItem {
-  id: string;
-  artist: string;
-  stage: string;
-  start: string;
-  end: string;
-  genre: string;
-  songs: { title: string; year: number }[];
-  clips: string[];
+export type AttendedSet = (typeof lineup)[number] & { minutes: number };
+
+/** Concertele la care omul era la scenă în timp ce se cânta, cele mai lungi primele. */
+export function computeAttendedSets(visits: Visit[]): AttendedSet[] {
+  return lineup
+    .map((show) => ({
+      ...show,
+      minutes: Math.round(
+        visits
+          .filter(({ zoneId }) => zoneId === show.stage)
+          .reduce((sum, { start, end }) => {
+            const from = Date.parse(start) > Date.parse(show.start) ? start : show.start;
+            const to = Date.parse(end) < Date.parse(show.end) ? end : show.end;
+            return sum + Math.max(0, minutesBetween(from, to));
+          }, 0)
+      ),
+    }))
+    .filter(({ minutes }) => minutes > 0)
+    .sort((a, b) => b.minutes - a.minutes);
 }
 
-export interface ScheduleStats {
-  attendedShows: LineupItem[];
-  topGenre: string;
-  genreBreakdown: { genre: string; count: number }[];
-  artistClips: string[];
-}
-
-export function computeScheduleStats(
-  track: TrackPoint[],
-  zones: FeatureCollection<Polygon>,
-  lineup: LineupItem[],
-  favoriteArtistIds: string[]
-): ScheduleStats {
-  const stageByPoint = track.map((tp) => {
-    const pt = point([tp.lng, tp.lat]);
-    let stageId: string | null = null;
-    for (const feature of zones.features) {
-      if (booleanPointInPolygon(pt, feature)) {
-        stageId = (feature.properties as { id: string }).id;
-        break;
-      }
-    }
-    return { time: new Date(tp.t).getTime(), stageId };
-  });
-
-  const attendedMap = new Map<string, LineupItem>();
-
-  for (const show of lineup) {
-    const startMs = new Date(show.start).getTime();
-    const endMs = new Date(show.end).getTime();
-
-    const wasThere = stageByPoint.some(
-      (p) => p.stageId === show.stage && p.time >= startMs && p.time <= endMs
-    );
-
-    if (wasThere || favoriteArtistIds.includes(show.id)) {
-      attendedMap.set(show.id, show);
-    }
+/** Genul ascultat cel mai mult; fără niciun concert, genul primului artist favorit. */
+export function pickTopGenre(sets: AttendedSet[], favoriteArtistIds: string[]): string {
+  const minutesByGenre = new Map<string, number>();
+  for (const { genre, minutes } of sets) {
+    minutesByGenre.set(genre, (minutesByGenre.get(genre) ?? 0) + minutes);
   }
-
-  const attendedShows = Array.from(attendedMap.values());
-
-  const genreCounts: Record<string, number> = {};
-  for (const show of attendedShows) {
-    genreCounts[show.genre] = (genreCounts[show.genre] || 0) + 1;
-  }
-
-  const genreBreakdown = Object.entries(genreCounts)
-    .map(([genre, count]) => ({ genre, count }))
-    .sort((a, b) => b.count - a.count);
-
-  const topGenre = genreBreakdown[0]?.genre ?? "electronic";
-
-  const artistClips = attendedShows.flatMap((s) => s.clips);
-
-  return {
-    attendedShows,
-    topGenre,
-    genreBreakdown,
-    artistClips,
-  };
+  const [top] = [...minutesByGenre].sort((a, b) => b[1] - a[1]);
+  return top?.[0] ?? lineup.find(({ id }) => id === favoriteArtistIds[0])?.genre ?? "electronic";
 }
