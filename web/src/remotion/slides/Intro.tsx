@@ -1,41 +1,36 @@
-// Proprietar: P3. Slide de exemplu: zoom lent pe fundal + caseta care intră cu un mic salt.
-import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+// Proprietar: P3.
+import { interpolate, useCurrentFrame } from "remotion";
+import { DotSymbol } from "@/components/scena/DotSymbol";
+import type { SymbolName } from "@/components/scena/symbols";
 import type { WrappedData } from "@/types/wrapped";
-import { body, display } from "../fonts";
+import { BigText, fit } from "../components/BigText";
+import { Note, Slide } from "../components/Slide";
+import { INK } from "../theme";
 
-export function Intro({ user, stats, texts, media }: WrappedData) {
+const SYMBOLS: { name: SymbolName; color: string; left: number; top: number }[] = [
+  { name: "note", color: INK.pink, left: 110, top: 250 },
+  { name: "star", color: INK.sodium, left: 690, top: 300 },
+  { name: "heart", color: INK.blue, left: 130, top: 1350 },
+  { name: "bolt", color: INK.pink, left: 690, top: 1300 },
+];
+
+export function Intro({ user, stats, texts }: WrappedData) {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
-  const zoom = interpolate(frame, [0, durationInFrames], [1, 1.12]);
-  const enter = spring({ frame: frame - 8, fps, config: { damping: 12 } });
-  const photo = media.archive.find((m) => m.kind === "photo");
-
   return (
-    <AbsoluteFill>
-      {photo && (
-        <Img
-          src={photo.src}
-          style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${zoom})` }}
+    <Slide
+      behind={SYMBOLS.map(({ name, color, left, top }, i) => (
+        <DotSymbol
+          key={name}
+          name={name}
+          color={color}
+          lit={interpolate(frame, [4 + i * 5, 26 + i * 5], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}
+          style={{ position: "absolute", left, top, width: 280 }}
         />
-      )}
-      <AbsoluteFill style={{ justifyContent: "flex-end", padding: 72 }}>
-        <div
-          style={{
-            background: "#FF5A36",
-            color: "#0B0A12",
-            padding: "56px 60px",
-            opacity: Math.min(1, enter * 2),
-            transform: `translateY(${(1 - enter) * 400}px)`,
-          }}
-        >
-          <div style={{ fontFamily: display, fontWeight: 800, fontSize: 132, lineHeight: 0.95 }}>
-            {stats.festivalName}-ul lui {user.nickname}
-          </div>
-          <div style={{ fontFamily: body, fontWeight: 500, fontSize: 48, marginTop: 32 }}>
-            {texts.captions.intro}
-          </div>
-        </div>
-      </AbsoluteFill>
-    </AbsoluteFill>
+      ))}
+    >
+      <BigText text={`${stats.festivalName}-ul lui`} size={fit(`${stats.festivalName}-ul`, 112)} />
+      <BigText text={user.nickname} size={fit(user.nickname, 250)} delay={12} color={INK.sodium} style={{ marginTop: 10 }} />
+      <Note style={{ marginTop: 44 }}>{texts.captions.intro}</Note>
+    </Slide>
   );
 }

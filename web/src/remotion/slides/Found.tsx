@@ -1,72 +1,67 @@
-import { AbsoluteFill, Img, spring, useCurrentFrame, useVideoConfig } from "remotion";
+// Proprietar: P3.
+import { spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { cu } from "@/lib/fallbackTexts";
 import type { WrappedData } from "@/types/wrapped";
-import { body, display } from "../fonts";
+import { BigText } from "../components/BigText";
+import { Photo } from "../components/Photo";
+import { Note, Slide } from "../components/Slide";
+import { INK } from "../theme";
+
+const GAP = 24;
+const AREA = { left: 76, top: 890, width: 928, height: 800 };
+
+/** Câte coloane, ca pozele să umple frumos locul. */
+const columnsFor = (count: number) => (count === 1 ? 1 : count <= 4 ? 2 : 3);
 
 export function Found({ stats, texts, media }: WrappedData) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const enter = spring({ frame: frame - 10, fps, config: { damping: 12 } });
-  const photos = media.archive.filter((m) => m.kind === "photo").slice(0, 9);
+  const photos = media.archive.filter((m) => m.kind === "photo").slice(0, 6);
+  const columns = columnsFor(photos.length);
+  const rows = Math.ceil(photos.length / columns);
+  const times = stats.archiveMatches === 1 ? "o dată" : `de ${cu(stats.archiveMatches, "", "ori")}`;
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#0B0A12" }}>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(3, 1fr)",
-          gridTemplateRows: "repeat(3, 1fr)",
-          gap: 12,
-          padding: 24,
-          width: "100%",
-          height: "100%",
-        }}
-      >
-        {Array.from({ length: 9 }).map((_, i) => {
-          const item = photos[i];
-          const pop = spring({ frame: frame - i * 3, fps, config: { damping: 14 } });
-          return (
-            <div
-              key={i}
-              style={{
-                overflow: "hidden",
-                borderRadius: 16,
-                backgroundColor: "#1B1929",
-                transform: `scale(${pop})`,
-                opacity: pop,
-              }}
-            >
-              {item && (
-                <Img
-                  src={item.src}
-                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                />
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      <AbsoluteFill style={{ justifyContent: "flex-end", padding: 72 }}>
+    <Slide
+      align="top"
+      behind={
         <div
           style={{
-            background: "#FFB23F",
-            color: "#0B0A12",
-            padding: "52px 56px",
-            opacity: Math.min(1, enter * 2),
-            transform: `translateY(${(1 - enter) * 350}px)`,
+            position: "absolute",
+            ...AREA,
+            display: "grid",
+            gap: GAP,
+            gridTemplateColumns: `repeat(${columns}, 1fr)`,
+            gridTemplateRows: `repeat(${rows}, 1fr)`,
           }}
         >
-          <div style={{ fontFamily: display, fontWeight: 800, fontSize: 112, lineHeight: 0.95 }}>
-            Fotografii te-au prins {stats.archiveMatches === 1 ? "o dată" : `de ${cu(stats.archiveMatches, "", "ori")}`}
-          </div>
-          {texts.captions.found && (
-            <div style={{ fontFamily: body, fontWeight: 500, fontSize: 44, marginTop: 28 }}>
-              {texts.captions.found}
-            </div>
-          )}
+          {photos.map((photo, i) => {
+            const pop = spring({ frame: frame - 26 - i * 5, fps, config: { damping: 14 } });
+            const alone = photos.length % columns === 1 && i === photos.length - 1; // ultima umple rândul
+            return (
+              <div
+                key={photo.id}
+                style={{
+                  overflow: "hidden",
+                  borderRadius: 36,
+                  gridColumn: alone ? "1 / -1" : undefined,
+                  minHeight: 0,
+                  opacity: Math.min(1, pop * 2),
+                  transform: `scale(${0.7 + 0.3 * pop})`,
+                }}
+              >
+                <Photo src={photo.src} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              </div>
+            );
+          })}
         </div>
-      </AbsoluteFill>
-    </AbsoluteFill>
+      }
+    >
+      <BigText text="Fotografii te-au surprins" size={104} />
+      <BigText text={times} size={230} delay={18} color={INK.sodium} style={{ marginTop: 14 }} />
+      <Note delay={40} style={{ marginTop: 26 }}>
+        {texts.captions.found}
+      </Note>
+    </Slide>
   );
 }

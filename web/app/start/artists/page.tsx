@@ -1,66 +1,63 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { DotSymbol } from "@/components/scena/DotSymbol";
+import { StepScreen } from "@/components/StepScreen";
+import festival from "@/data/festival.json";
 import lineup from "@/data/lineup.json";
 import { useSessionStore } from "@/lib/session";
+
+const stageName = (id: string) => festival.stages.find((stage) => stage.id === id)?.name ?? id;
 
 export default function ArtistsPage() {
   const router = useRouter();
   const { favoriteArtistIds, toggleFavoriteArtist } = useSessionStore();
 
   return (
-    <main className="min-h-dvh bg-[#0B0A12] text-[#F5F1EA] flex flex-col justify-between px-6 py-8 max-w-md mx-auto">
-      <div>
-        <p className="text-xs uppercase tracking-widest text-[#FFB23F] mb-2">
-          Pasul 3 din 4
-        </p>
-        <h1 className="text-3xl font-bold">Ce concerte ți-au plăcut?</h1>
-        <p className="mt-2 text-sm text-[#F5F1EA]/70">
-          Alege cel puțin unul — includem clipurile lor în Wrapped-ul tău.
-        </p>
-
-        <div className="mt-6 grid grid-cols-1 gap-3">
-          {lineup.map((item) => {
-            const selected = favoriteArtistIds.includes(item.id);
-            return (
+    <StepScreen
+      step={3}
+      title="Ce concerte ți-au plăcut?"
+      intro="Alege cel puțin unul. Punem clipurile lor în Wrapped-ul tău."
+      footer={
+        <div className="flex gap-3">
+          <button onClick={() => router.back()} className="btn-quiet">
+            Înapoi
+          </button>
+          <button
+            onClick={() => router.push("/start/upload")}
+            disabled={favoriteArtistIds.length === 0}
+            className="flex-1 btn-main"
+          >
+            Continuă →
+          </button>
+        </div>
+      }
+    >
+      <ul className="space-y-2.5">
+        {lineup.map((item) => {
+          const selected = favoriteArtistIds.includes(item.id);
+          return (
+            <li key={item.id}>
               <button
-                key={item.id}
                 type="button"
+                aria-pressed={selected}
                 onClick={() => toggleFavoriteArtist(item.id)}
-                className={`w-full text-left p-4 rounded-2xl border transition flex items-center justify-between ${
-                  selected
-                    ? "bg-[#FF5A36]/20 border-[#FF5A36]"
-                    : "bg-white/5 border-white/10"
+                className={`flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl border-2 px-5 py-3 text-left transition-colors ${
+                  selected ? "border-amurg bg-[#3a1630]" : "border-hartie/25 bg-noapte"
                 }`}
               >
-                <div>
-                  <p className="font-bold text-base">{item.artist}</p>
-                  <p className="text-xs text-[#F5F1EA]/60 uppercase mt-0.5">
-                    {item.genre} · {item.stage}
-                  </p>
-                </div>
-                <span className="text-xl">{selected ? "✓" : "+"}</span>
+                <span>
+                  <span className="block text-xl leading-tight font-bold">{item.artist}</span>
+                  <span className="text-hartie/75">
+                    {item.genre}, {stageName(item.stage)}
+                  </span>
+                </span>
+                <DotSymbol name="heart" className={`w-8 shrink-0 ${selected ? "text-amurg" : "text-hartie/30"}`} />
               </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="flex gap-3 pt-6">
-        <button
-          onClick={() => router.back()}
-          className="px-5 py-4 rounded-2xl bg-white/10 text-sm font-semibold"
-        >
-          Înapoi
-        </button>
-        <button
-          onClick={() => router.push("/start/upload")}
-          disabled={favoriteArtistIds.length === 0}
-          className="flex-1 py-4 rounded-2xl font-bold text-base bg-gradient-to-r from-[#FF5A36] to-[#FF3D8B] disabled:opacity-40 active:scale-[0.98] transition"
-        >
-          Continuă ({favoriteArtistIds.length}) →
-        </button>
-      </div>
-    </main>
+            </li>
+          );
+        })}
+      </ul>
+    </StepScreen>
   );
 }

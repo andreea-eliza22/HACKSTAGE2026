@@ -27,12 +27,12 @@ export function VenueMap({ track, live }: Props) {
   const trail = toPoints(getTrail(track.points));
 
   return (
-    <figure className="-mx-6">
+    <figure>
       <svg
         viewBox={`0 0 ${map.width} ${map.height}`}
         role="img"
         aria-label={`Harta locului, cu traseul tău și zonele: ${zones.map((z) => z.name).join(", ")}`}
-        className="w-full"
+        className="w-full rounded-3xl"
       >
         <image href={map.src} width={map.width} height={map.height} />
 
@@ -49,7 +49,7 @@ export function VenueMap({ track, live }: Props) {
         )}
       </svg>
       {live && me && !isOnMap(me) && (
-        <figcaption className="px-6 pt-3">GPS-ul te vede în afara clădirii.</figcaption>
+        <figcaption className="pt-3">GPS-ul te vede în afara clădirii.</figcaption>
       )}
     </figure>
   );

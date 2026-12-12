@@ -2,7 +2,45 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { DotSymbol } from "@/components/scena/DotSymbol";
+import type { SymbolName } from "@/components/scena/symbols";
+import { StepScreen } from "@/components/StepScreen";
 import { useSessionStore } from "@/lib/session";
+
+type CardProps = {
+  symbol: SymbolName;
+  title: string;
+  text: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+};
+
+function ConsentCard({ symbol, title, text, checked, onChange }: CardProps) {
+  return (
+    <label
+      className={`block cursor-pointer rounded-3xl border-2 bg-noapte p-5 transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-sodiu ${
+        checked ? "border-sodiu" : "border-hartie/25"
+      }`}
+    >
+      <span className="flex items-center gap-4">
+        <DotSymbol name={symbol} className={`size-11 shrink-0 ${checked ? "text-sodiu" : "text-hartie/60"}`} />
+        <span className="flex-1 text-xl font-bold">{title}</span>
+        <input
+          type="checkbox"
+          role="switch"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          className="peer sr-only"
+        />
+        <span
+          aria-hidden
+          className="relative h-8 w-14 shrink-0 rounded-full bg-hartie/25 transition-colors peer-checked:bg-sodiu after:absolute after:top-1 after:left-1 after:size-6 after:rounded-full after:bg-hartie after:transition-transform peer-checked:after:translate-x-6 peer-checked:after:bg-noapte"
+        />
+      </span>
+      <span className="mt-3 block leading-snug text-hartie/80">{text}</span>
+    </label>
+  );
+}
 
 export default function ConsentPage() {
   const router = useRouter();
@@ -18,58 +56,38 @@ export default function ConsentPage() {
   };
 
   return (
-    <main className="min-h-dvh bg-[#0B0A12] text-[#F5F1EA] flex flex-col justify-between px-6 py-8 max-w-md mx-auto">
-      <div>
-        <p className="text-xs uppercase tracking-widest text-[#FFB23F] mb-2">
-          Pasul 1 din 4
-        </p>
-        <h1 className="text-3xl font-bold">Înainte să începem</h1>
-        <p className="mt-2 text-sm text-[#F5F1EA]/70">
-          Selfie-ul și pozele tale ajung la serverul nostru doar cât le prelucrăm. Nu le păstrăm.
-        </p>
-
-        <div className="mt-8 space-y-4">
-          <label className="flex items-start gap-4 p-4 rounded-2xl bg-white/5 border border-white/10 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={face}
-              onChange={(e) => setFace(e.target.checked)}
-              className="mt-1 h-5 w-5 accent-[#FF5A36]"
-            />
-            <span className="text-sm leading-relaxed">
-              Sunt de acord ca fața mea din selfie să fie comparată cu fețele din arhiva foto a festivalului.
-            </span>
-          </label>
-
-          <label className="flex items-start gap-4 p-4 rounded-2xl bg-white/5 border border-white/10 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={data}
-              onChange={(e) => setData(e.target.checked)}
-              className="mt-1 h-5 w-5 accent-[#FF5A36]"
-            />
-            <span className="text-sm leading-relaxed">
-              Sunt de acord ca pozele pe care le încarc și statisticile mele să fie folosite pentru Wrapped.
-            </span>
-          </label>
+    <StepScreen
+      step={1}
+      light={0.3}
+      title="Înainte să începem"
+      intro="Selfie-ul și pozele tale ajung la serverul nostru doar cât le prelucrăm. Nu le păstrăm."
+      footer={
+        <div className="flex gap-3">
+          <button onClick={() => router.back()} className="btn-quiet">
+            Înapoi
+          </button>
+          <button onClick={handleNext} disabled={!canContinue} className="flex-1 btn-main">
+            Continuă →
+          </button>
         </div>
+      }
+    >
+      <div className="space-y-4">
+        <ConsentCard
+          symbol="smile"
+          title="Recunoaștere facială"
+          text="Sunt de acord ca fața mea din selfie să fie comparată cu fețele din arhiva foto a festivalului."
+          checked={face}
+          onChange={setFace}
+        />
+        <ConsentCard
+          symbol="pin"
+          title="Statistici și locație"
+          text="Sunt de acord ca pozele pe care le încarc, traseul și statisticile mele să fie folosite pentru Wrapped."
+          checked={data}
+          onChange={setData}
+        />
       </div>
-
-      <div className="flex gap-3 pt-6">
-        <button
-          onClick={() => router.back()}
-          className="px-5 py-4 rounded-2xl bg-white/10 text-sm font-semibold"
-        >
-          Înapoi
-        </button>
-        <button
-          onClick={handleNext}
-          disabled={!canContinue}
-          className="flex-1 py-4 rounded-2xl font-bold text-base bg-gradient-to-r from-[#FF5A36] to-[#FF3D8B] disabled:opacity-40 active:scale-[0.98] transition"
-        >
-          Continuă →
-        </button>
-      </div>
-    </main>
+    </StepScreen>
   );
 }

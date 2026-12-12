@@ -31,7 +31,7 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2. Fiecare completează partea lui 
 | NumPy, Uvicorn | BSD-3-Clause |
 | YuNet, detectarea fețelor (`opencv_zoo`) | MIT |
 | SFace, recunoașterea fețelor (`opencv_zoo`) | Apache-2.0 |
-| Fonturile Bricolage Grotesque și Inter | OFL |
+| Fonturile Bricolage Grotesque și Shrikhand (cu „ț” legat la litera existentă) | OFL |
 
 ## Date
 

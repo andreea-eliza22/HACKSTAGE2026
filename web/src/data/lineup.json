@@ -56,6 +56,18 @@
     ]
   },
   {
+    "id": "artist-7",
+    "artist": "Mira Volt",
+    "stage": "main",
+    "start": "2026-12-12T18:15:00+02:00",
+    "end": "2026-12-12T19:15:00+02:00",
+    "genre": "electronic",
+    "songs": [
+      { "title": "Golden Hour", "year": 2025 }
+    ],
+    "clips": []
+  },
+  {
     "id": "artist-5",
     "artist": "Velvet Static",
     "stage": "main",

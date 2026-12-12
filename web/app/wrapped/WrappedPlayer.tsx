@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Player } from "@remotion/player";
+import { DotField } from "@/components/scena/DotField";
 import type { WrappedData } from "@/types/wrapped";
 import { mockWrapped } from "@/mocks/wrapped.mock";
 import { useSessionStore } from "@/lib/session";
@@ -64,48 +65,52 @@ export function WrappedPlayer() {
     setTimeout(() => setCopied(false), 2000);
   }
 
-  // Ecran de încărcare cât timp AI-ul generează textele
+  // Cât timp se scriu textele: cele trei puncte care apar și între slide-uri.
   if (!data) {
     return (
-      <div className="flex flex-col items-center gap-3 p-8 text-center">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#FF5A36] border-t-transparent" />
-        <p className="font-display text-xl font-bold text-[#F5F1EA]">
-          Îți pregătim Wrapped-ul...
+      <main className="relative isolate flex flex-1 flex-col items-center justify-center gap-8 px-6 text-center">
+        <DotField />
+        <div aria-hidden className="flex gap-4">
+          {["bg-amurg", "bg-sodiu", "bg-albastru"].map((color, i) => (
+            <span
+              key={color}
+              className={`size-6 rounded-full ${color}`}
+              style={{ animation: `hop 1.2s ease-in-out ${i * 0.14}s infinite` }}
+            />
+          ))}
+        </div>
+        <p role="status" className="font-display text-[2rem] leading-tight">
+          Îți pregătim Wrapped-ul
         </p>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="flex flex-col items-center gap-4 p-4">
-      <Player
-        component={Wrapped}
-        inputProps={data}
-        durationInFrames={getDuration(data)}
-        fps={FPS}
-        compositionWidth={WIDTH}
-        compositionHeight={HEIGHT}
-        style={{ width: "min(92vw, 46dvh)", aspectRatio: "9 / 16" }}
-        controls
-        loop
-      />
+    <main className="flex flex-1 flex-col items-center justify-center gap-4 p-4">
+      <div className="overflow-hidden rounded-3xl">
+        <Player
+          component={Wrapped}
+          inputProps={data}
+          durationInFrames={getDuration(data)}
+          fps={FPS}
+          compositionWidth={WIDTH}
+          compositionHeight={HEIGHT}
+          style={{ width: "min(92vw, 46dvh)", aspectRatio: "9 / 16" }}
+          controls
+          autoPlay
+          loop
+        />
+      </div>
 
       <div className="flex w-full max-w-sm gap-3">
-        <button
-          type="button"
-          onClick={handleShare}
-          className="flex-1 cursor-pointer bg-[#FF5A36] px-5 py-3 text-center font-display text-lg font-bold text-[#0B0A12] transition hover:opacity-90"
-        >
-          {copied ? "Link copiat!" : "Share"}
-        </button>
-
-        <Link
-          href="/"
-          className="flex-1 border border-[#F5F1EA]/30 px-5 py-3 text-center font-display text-lg font-bold text-[#F5F1EA] transition hover:bg-[#F5F1EA]/10"
-        >
-          Înapoi la start
+        <Link href="/" className="btn-quiet">
+          La început
         </Link>
+        <button type="button" onClick={handleShare} className="flex-1 btn-main">
+          {copied ? "Link copiat!" : "Distribuie"}
+        </button>
       </div>
-    </div>
+    </main>
   );
 }

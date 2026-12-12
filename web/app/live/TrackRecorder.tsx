@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { DotField } from "@/components/scena/DotField";
 import { getVisits, localIso, useTrack } from "@/lib/track";
 import { VenueMap } from "./VenueMap";
 import { zones } from "./venue";
@@ -94,8 +95,6 @@ async function exportTrack() {
   setTimeout(() => URL.revokeObjectURL(url), 1_000);
 }
 
-const mainButton = "w-full px-6 py-5 text-center font-display text-2xl font-bold text-noapte";
-
 export function TrackRecorder() {
   const track = useTrack();
   const active = track.startedAt !== null && track.endedAt === null;
@@ -122,12 +121,16 @@ export function TrackRecorder() {
   }
 
   return (
-    <main className="flex flex-1 flex-col gap-6 p-6">
+    <main className="relative isolate mx-auto flex w-full max-w-md flex-1 flex-col gap-5 overflow-x-clip px-6 pt-4 pb-5">
+      <DotField light={0.45} />
+
       <Link href="/" className="flex min-h-11 items-center self-start font-bold">
         ← Înapoi
       </Link>
 
-      <h1 className="font-display text-4xl leading-none font-extrabold">Traseul tău</h1>
+      <h1 data-calm className="font-display text-[2.6rem] leading-none">
+        Traseul tău
+      </h1>
 
       {track.startedAt === null ? (
         <>
@@ -139,7 +142,7 @@ export function TrackRecorder() {
             </p>
             <p>Traseul rămâne pe telefonul tău până când îl trimiți tu.</p>
           </div>
-          <button onClick={track.start} className={`${mainButton} bg-jar`}>
+          <button onClick={track.start} className="w-full btn-main">
             Începe
           </button>
         </>
@@ -156,10 +159,10 @@ export function TrackRecorder() {
                   onClick={() => track.checkIn(currentZone === id ? null : id)}
                   disabled={!active}
                   aria-pressed={currentZone === id}
-                  className={`flex min-h-18 w-full flex-col justify-center border-2 px-4 py-2 text-left font-display text-lg leading-tight font-bold ${
+                  className={`flex min-h-18 w-full cursor-pointer flex-col justify-center rounded-2xl border-2 px-4 py-2 text-left text-lg leading-tight font-bold disabled:cursor-default ${
                     currentZone === id
                       ? "border-sodiu bg-sodiu text-noapte"
-                      : "border-hartie/30 text-hartie"
+                      : "border-hartie/30 bg-noapte text-hartie"
                   }`}
                 >
                   <span>{name}</span>
@@ -180,13 +183,13 @@ export function TrackRecorder() {
                   ? "Când pleci, apasă pe următorul loc sau încă o dată pe cel curent."
                   : "Apasă pe locul în care ești."}
               </p>
-              <button onClick={track.stop} className={`${mainButton} bg-hartie`}>
+              <button onClick={track.stop} className="w-full btn-quiet">
                 Oprește
               </button>
             </>
           ) : (
             <>
-              <button onClick={exportTrack} className={`${mainButton} bg-jar`}>
+              <button onClick={exportTrack} className="w-full btn-main">
                 Trimite fișierul
               </button>
               <div className="flex gap-3">
@@ -195,7 +198,7 @@ export function TrackRecorder() {
                     setConfirmClear(false);
                     track.start();
                   }}
-                  className="min-h-12 flex-1 border-2 border-hartie/30 font-bold"
+                  className="flex-1 btn-quiet"
                 >
                   Continuă
                 </button>
@@ -204,7 +207,7 @@ export function TrackRecorder() {
                     if (confirmClear) track.clear();
                     setConfirmClear(!confirmClear);
                   }}
-                  className="min-h-12 flex-1 border-2 border-hartie/30 font-bold"
+                  className="flex-1 btn-quiet"
                 >
                   {confirmClear ? "Sigur ștergi?" : "Șterge"}
                 </button>
