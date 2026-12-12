@@ -1,48 +1,54 @@
-import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { cu } from "@/lib/fallbackTexts";
+// Proprietar: P3. Plouă cu mâncare din puncte, în jurul textului.
+import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { DotSymbol } from "@/components/scena/DotSymbol";
+import type { SymbolName } from "@/components/scena/symbols";
 import type { WrappedData } from "@/types/wrapped";
-import { body, display } from "../fonts";
+import { BigText } from "../components/BigText";
+import { Note, Slide } from "../components/Slide";
+import { INK } from "../theme";
+import { formatMinutes } from "./MainStage";
 
-export function FoodCourt({ stats, texts, media }: WrappedData) {
+const FALL = 2350; // pixeli, de deasupra ecranului până sub el
+const RAIN: { name: SymbolName; color: string; left: number; start: number; seconds: number }[] = [
+  { name: "fries", color: INK.sodium, left: 70, start: 0.18, seconds: 6.5 },
+  { name: "cup", color: INK.blue, left: 800, start: 0.3, seconds: 6 },
+  { name: "burger", color: INK.pink, left: 430, start: 0.02, seconds: 7 },
+  { name: "fries", color: INK.pink, left: 770, start: 0.82, seconds: 6.5 },
+  { name: "cup", color: INK.sodium, left: 110, start: 0.74, seconds: 6 },
+  { name: "burger", color: INK.blue, left: 440, start: 0.6, seconds: 7 },
+];
+
+export function FoodCourt({ stats, texts }: WrappedData) {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
-  const zoom = interpolate(frame, [0, durationInFrames], [1, 1.12]);
-  const enter = spring({ frame: frame - 8, fps, config: { damping: 12 } });
-
-  const foodZone = stats.zones.find((z) => z.kind === "food");
-  const photo =
-    media.personal.find((m) => m.category === "food" && m.kind === "photo") ??
-    media.archive.find((m) => m.kind === "photo");
+  const { fps } = useVideoConfig();
+  const food = stats.zones.find((z) => z.kind === "food");
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#1F160A" }}>
-      {photo && (
-        <Img
-          src={photo.src}
-          style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${zoom})` }}
-        />
-      )}
-
-      <AbsoluteFill style={{ justifyContent: "flex-end", padding: 72 }}>
-        <div
-          style={{
-            background: "#FFB23F",
-            color: "#0B0A12",
-            padding: "52px 56px",
-            opacity: Math.min(1, enter * 2),
-            transform: `translateY(${(1 - enter) * 350}px)`,
-          }}
-        >
-          <div style={{ fontFamily: display, fontWeight: 800, fontSize: 118, lineHeight: 0.95 }}>
-            {cu(foodZone?.minutes ?? 0, "minut", "minute")} la {foodZone?.name ?? "Food Court"}
-          </div>
-          {(texts.captions.foodCourt || texts.captions.food) && (
-            <div style={{ fontFamily: body, fontWeight: 500, fontSize: 44, marginTop: 28 }}>
-              {texts.captions.foodCourt ?? texts.captions.food}
-            </div>
-          )}
-        </div>
-      </AbsoluteFill>
-    </AbsoluteFill>
+    <Slide
+      behind={RAIN.map(({ name, color, left, start, seconds }, i) => {
+        const y = ((start + frame / fps / seconds) % 1) * FALL - 260;
+        // În dreptul textului, mâncarea se stinge aproape de tot.
+        const fromText = Math.abs(y + 120 - 960);
+        return (
+          <DotSymbol
+            key={i}
+            name={name}
+            color={color}
+            style={{
+              position: "absolute",
+              left,
+              top: 0,
+              width: 220,
+              opacity: interpolate(fromText, [400, 560], [0.12, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+              transform: `translateY(${y}px)`,
+            }}
+          />
+        );
+      })}
+    >
+      <BigText text={formatMinutes(food?.minutes ?? 0)} size={196} color={INK.sodium} />
+      <BigText text={`la ${food?.name ?? "Food Court"}`} size={112} delay={14} />
+      <Note style={{ marginTop: 34 }}>{texts.captions.foodCourt ?? texts.captions.food}</Note>
+    </Slide>
   );
 }

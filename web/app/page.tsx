@@ -3,10 +3,19 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { DotField, type Slot } from "@/components/scena/DotField";
 import festival from "@/data/festival.json";
 import { getArchiveInfo, type ArchiveInfo } from "@/lib/api";
 import { cu } from "@/lib/fallbackTexts";
 import { useSessionStore } from "@/lib/session";
+
+/** Unde se aprind simbolurile pe fundal: două deasupra titlului, două sub el. */
+const SLOTS: Slot[] = [
+  { side: "above", gap: 2, x: 0.09, show: ["note", "pin", "star"] },
+  { side: "above", gap: 1, x: -0.09, show: ["heart", "play", "smile"] },
+  { side: "below", gap: 1, x: 0.11, show: ["bolt", "camera", "heart"] },
+  { side: "below", gap: 2, x: -0.11, show: ["star", "note", "camera"] },
+];
 
 export default function HomePage() {
   const router = useRouter();
@@ -27,28 +36,21 @@ export default function HomePage() {
   };
 
   return (
-    <main className="min-h-dvh bg-[#0B0A12] text-[#F5F1EA] flex flex-col justify-between px-6 py-10 max-w-md mx-auto">
-      <div className="pt-8">
-        <span className="inline-block text-xs font-semibold tracking-widest uppercase px-3 py-1 rounded-full bg-[#6C4BFF]/20 text-[#FFB23F] mb-4">
-          {festival.name}
-        </span>
-        <h1 className="text-4xl font-extrabold leading-tight tracking-tight">
-          Festivalul tău, <span className="text-[#FF5A36]">în 60 de secunde.</span>
-        </h1>
-        <p className="mt-4 text-[#F5F1EA]/70 text-base">
-          {archive?.photos
-            ? `Căutăm prin ${cu(archive.photos, "poză", "poze")}${
-                archive.videos ? ` și ${cu(archive.videos, "clip", "clipuri")}` : ""
-              } ca să îți generăm un Wrapped personalizat.`
-            : "Găsim pozele în care apari, calculăm pe unde ai stat și îți generăm un Wrapped personalizat."}
-        </p>
+    <main className="relative isolate mx-auto flex w-full max-w-md flex-1 flex-col overflow-hidden px-6 pb-5">
+      <DotField slots={SLOTS} />
+
+      <div className="flex min-h-112 flex-1 flex-col items-center justify-center text-center">
+        <div data-calm>
+          <p className="font-bold text-sodiu">{festival.name}</p>
+          <h1 className="mt-2 font-display text-[3.3rem] leading-none text-balance">
+            Festivalul tău, în 60 de secunde.
+          </h1>
+        </div>
       </div>
 
-      <form onSubmit={handleStart} className="space-y-4 pb-2">
-        <div>
-          <label className="block text-sm text-[#F5F1EA]/80 mb-2">
-            Cum vrei să apari în Wrapped?
-          </label>
+      <form onSubmit={handleStart} className="space-y-3 text-center">
+        <label className="block">
+          <span className="font-semibold">Cum vrei să apari în Wrapped?</span>
           <input
             type="text"
             placeholder="Ex: Alex, Maria..."
@@ -56,24 +58,25 @@ export default function HomePage() {
             onChange={(e) => setName(e.target.value)}
             maxLength={24}
             required
-            className="w-full rounded-2xl bg-white/10 border border-white/15 px-4 py-4 text-lg text-white placeholder:text-white/40 focus:outline-none focus:border-[#FF5A36]"
+            className="mt-2 block h-15 w-full rounded-2xl border-2 border-hartie/40 bg-noapte px-6 text-center text-xl font-bold placeholder:font-medium placeholder:text-hartie/55 focus:border-sodiu focus:outline-none"
           />
-        </div>
+        </label>
 
-        <button
-          type="submit"
-          disabled={!name.trim()}
-          className="w-full py-4 rounded-2xl font-bold text-lg bg-gradient-to-r from-[#FF5A36] to-[#FF3D8B] text-white disabled:opacity-40 active:scale-[0.98] transition"
-        >
+        <button type="submit" className="w-full btn-main">
           Începe →
         </button>
 
-        <Link
-          href="/live"
-          className="block w-full rounded-2xl border border-white/15 py-4 text-center text-lg font-bold"
-        >
+        <Link href="/live" className="block py-2 font-bold underline underline-offset-4">
           Înregistrează-ți traseul
         </Link>
+
+        <p className="text-sm text-hartie/70">
+          {archive?.photos
+            ? `Căutăm prin ${cu(archive.photos, "poză", "poze")}${
+                archive.videos ? ` și ${cu(archive.videos, "clip", "clipuri")}` : ""
+              } de la festival.`
+            : "Te căutăm în pozele făcute de fotografi."}
+        </p>
       </form>
     </main>
   );

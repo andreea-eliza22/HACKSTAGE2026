@@ -1,9 +1,9 @@
 // Proprietar: P3. Compoziția principală: 1080 × 1920, 30 fps.
-import { TransitionSeries, linearTiming } from "@remotion/transitions";
-import { fade } from "@remotion/transitions/fade";
-import { slide } from "@remotion/transitions/slide";
-import { Fragment } from "react";
-import { AbsoluteFill } from "remotion";
+// Fundalul din puncte stă pe loc tot video-ul; slide-urile vin și pleacă peste el.
+import { Fragment, type ComponentType } from "react";
+import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
+import { DotField } from "@/components/scena/DotField";
+import { WrappedTransitionScreen } from "./components/WrappedTransitionScreen";
 import type { WrappedData } from "@/types/wrapped";
 import { Intro } from "./slides/Intro";
 import { Found } from "./slides/Found";
@@ -13,64 +13,76 @@ import { Moments } from "./slides/Moments";
 import { Friends } from "./slides/Friends";
 import { Persona } from "./slides/Persona";
 import { Outro } from "./slides/Outro";
+import { INK } from "./theme";
 
 export const FPS = 30;
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
 
-const TRANSITION = 12;
+/** Pagina de așteptare dintre slide-uri, în cadre. */
+const TRANSITION = 32;
+/** Cu câte secunde o ia înainte mișcarea luminilor într-o tranziție: de aici vine viteza. */
+const RUSH = 11;
 
-const ALL_SLIDES = [
+type SlideDef = { id: string; Slide: ComponentType<WrappedData>; seconds: number };
+
+const ALL_SLIDES: SlideDef[] = [
   { id: "intro", Slide: Intro, seconds: 3 },
-  { id: "found", Slide: Found, seconds: 4 },
+  { id: "found", Slide: Found, seconds: 5 },
   { id: "mainStage", Slide: MainStage, seconds: 4 },
   { id: "foodCourt", Slide: FoodCourt, seconds: 3.5 },
-  { id: "moments", Slide: Moments, seconds: 4 },
+  { id: "moments", Slide: Moments, seconds: 4.5 },
   { id: "friends", Slide: Friends, seconds: 3.5 },
-  { id: "persona", Slide: Persona, seconds: 4 },
-  { id: "outro", Slide: Outro, seconds: 4 },
+  { id: "persona", Slide: Persona, seconds: 5 },
+  { id: "outro", Slide: Outro, seconds: 5.5 },
 ];
 
-function getActiveSlides(data: WrappedData) {
-  return ALL_SLIDES.filter(
-    (s) => s.id !== "found" || data.stats.archiveMatches > 0
-  );
+/** Slide-urile care apar și când începe fiecare. */
+function getTimeline(data: WrappedData) {
+  const active = ALL_SLIDES.filter((s) => s.id !== "found" || data.stats.archiveMatches > 0);
+  let from = 0;
+  return active.map((s) => {
+    const duration = Math.round(s.seconds * FPS);
+    const slide = { ...s, from, duration };
+    from += duration + TRANSITION;
+    return slide;
+  });
 }
 
-// Calculează durata exactă în funcție de câte slide-uri sunt active
 export function getDuration(data: WrappedData) {
-  const slides = getActiveSlides(data);
-  return (
-    slides.reduce((sum, s) => sum + Math.round(s.seconds * FPS), 0) -
-    TRANSITION * (slides.length - 1)
-  );
+  const last = getTimeline(data).at(-1)!;
+  return last.from + last.duration;
 }
 
-// Păstrăm și durata maximă pentru Remotion Studio
-export const DURATION =
-  ALL_SLIDES.reduce((sum, s) => sum + Math.round(s.seconds * FPS), 0) -
-  TRANSITION * (ALL_SLIDES.length - 1);
+/** Timpul luminilor, în secunde: curge normal pe slide-uri și fuge în tranziții, fără salturi. */
+function getLightTime(frame: number, gaps: number[]) {
+  return gaps.reduce((t, start) => {
+    const p = Math.min(1, Math.max(0, (frame - start) / TRANSITION));
+    return t + RUSH * p * p * (3 - 2 * p);
+  }, frame / FPS);
+}
 
 export function Wrapped(data: WrappedData) {
-  const activeSlides = getActiveSlides(data);
+  const frame = useCurrentFrame();
+  const timeline = getTimeline(data);
+  const gaps = timeline.slice(0, -1).map(({ from, duration }) => from + duration);
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#0B0A12" }}>
-      <TransitionSeries>
-        {activeSlides.map(({ id, Slide, seconds }, i) => (
-          <Fragment key={id}>
-            {i > 0 && (
-              <TransitionSeries.Transition
-                presentation={i % 2 === 1 ? slide({ direction: "from-right" }) : fade()}
-                timing={linearTiming({ durationInFrames: TRANSITION })}
-              />
-            )}
-            <TransitionSeries.Sequence durationInFrames={Math.round(seconds * FPS)}>
-              <Slide {...data} />
-            </TransitionSeries.Sequence>
-          </Fragment>
-        ))}
-      </TransitionSeries>
+    <AbsoluteFill style={{ isolation: "isolate", overflow: "hidden", background: INK.night, color: INK.paper }}>
+      <DotField t={getLightTime(frame, gaps)} pitch={27} light={0.75} />
+
+      {timeline.map(({ id, Slide, from, duration }, i) => (
+        <Fragment key={id}>
+          <Sequence name={id} from={from} durationInFrames={duration}>
+            <Slide {...data} />
+          </Sequence>
+          {i < gaps.length && (
+            <Sequence name="așteptare" from={gaps[i]} durationInFrames={TRANSITION}>
+              <WrappedTransitionScreen />
+            </Sequence>
+          )}
+        </Fragment>
+      ))}
     </AbsoluteFill>
   );
 }

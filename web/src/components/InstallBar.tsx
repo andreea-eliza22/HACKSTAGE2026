@@ -56,13 +56,13 @@ export function InstallBar() {
   }
 
   return (
-    <aside className="px-6 pt-4">
+    <aside className="mx-auto w-full max-w-md px-6 pt-4">
       <div className="flex items-center justify-between gap-4">
         <p>Merge și ca aplicație pe telefon.</p>
         <button
           onClick={install}
           aria-expanded={mode === "ios" ? showSteps : undefined}
-          className="min-h-11 shrink-0 bg-hartie px-4 font-bold text-noapte"
+          className="min-h-11 shrink-0 rounded-xl bg-hartie px-4 font-bold text-noapte"
         >
           Instalează
         </button>

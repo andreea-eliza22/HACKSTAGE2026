@@ -7,13 +7,29 @@
   --color-jar: #ff5a36;
   --color-amurg: #ff3d8b;
   --color-sodiu: #ffb23f;
+  --color-albastru: #5480ff;
   --color-ultraviolet: #6c4bff;
 }
 
-/* inline: fonturile vin din next/font, pe <html>. Clase: font-display, font-sans. */
+/* Același fișier de font ca în video. Google Fonts îl dă fără „ț”, deci nu poate veni din next/font. */
+@font-face {
+  font-family: "Crowdr Display";
+  src: url("/fonts/shrikhand-latin.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+
+@font-face {
+  font-family: "Crowdr Display";
+  src: url("/fonts/shrikhand-latin-ext.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0100-02FF;
+}
+
+/* inline: font-sans vine din next/font, pe <html>. */
 @theme inline {
-  --font-display: var(--font-bricolage);
-  --font-sans: var(--font-inter);
+  --font-display: "Crowdr Display", serif;
+  --font-sans: var(--font-bricolage);
 }
 
 :root {
@@ -31,5 +47,86 @@ body {
     env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   background: var(--color-noapte);
   color: var(--color-hartie);
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-bricolage), sans-serif;
+}
+
+::selection {
+  background: var(--color-sodiu);
+  color: var(--color-noapte);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-sodiu);
+  outline-offset: 3px;
+}
+
+/* Cele trei puncte de așteptare. */
+@keyframes hop {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-70%);
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-play-state: paused !important;
+  }
+}
+
+/* Butonul al doilea: „Înapoi”, „Sari peste”. */
+@utility btn-quiet {
+  display: flex;
+  min-height: 3.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgb(245 241 234 / 0.4);
+  border-radius: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--color-noapte);
+  font-size: 1.125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Butonul principal, același peste tot. */
+@utility btn-main {
+  display: flex;
+  min-height: 3.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--color-amurg);
+  color: var(--color-noapte);
+  font-size: 1.25rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    scale 120ms,
+    background-color 120ms;
+
+  &:hover {
+    background: #ff5c9e;
+  }
+
+  &:active {
+    scale: 0.98;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    background: #4a2238;
+    color: rgb(245 241 234 / 0.6);
+  }
 }
