@@ -5,7 +5,7 @@
   { "id": "p6", "kind": "photo", "url": "https://iqluzofpzpnswyescdwh.supabase.co/storage/v1/object/public/archive/p6.jpg", "stage": "code", "takenAt": "2026-12-12T12:30:00+02:00" },
   { "id": "p7", "kind": "photo", "url": "https://iqluzofpzpnswyescdwh.supabase.co/storage/v1/object/public/archive/p7.jpg", "stage": "code", "takenAt": "2026-12-12T12:45:00+02:00" },
   { "id": "p9", "kind": "photo", "url": "https://iqluzofpzpnswyescdwh.supabase.co/storage/v1/object/public/archive/p9.jpg", "stage": "food", "takenAt": "2026-12-12T13:20:00+02:00" },
-  { "id": "p11", "kind": "photo", "url": "https://iqluzofpzpnswyescdwh.supabase.co/storage/v1/object/public/archive/p11.jpg", "stage": "food", "takenAt": "2026-12-12T13:50:00+02:00" },
+  { "id": "p11b", "kind": "photo", "url": "https://crowdr.vercel.app/arhiva/p11b", "stage": "food", "takenAt": "2026-12-12T13:50:00+02:00" },
   { "id": "p12", "kind": "photo", "url": "https://iqluzofpzpnswyescdwh.supabase.co/storage/v1/object/public/archive/p12.jpg", "stage": "chill", "takenAt": "2026-12-12T14:10:00+02:00" },
   { "id": "p14", "kind": "photo", "url": "https://iqluzofpzpnswyescdwh.supabase.co/storage/v1/object/public/archive/p14.jpg", "stage": "main", "takenAt": "2026-12-12T14:40:00+02:00" },
   { "id": "p15", "kind": "photo", "url": "https://iqluzofpzpnswyescdwh.supabase.co/storage/v1/object/public/archive/p15.jpg", "stage": "main", "takenAt": "2026-12-12T14:55:00+02:00" },
