@@ -1,8 +1,8 @@
 // Proprietar: P3.
 import { cu } from "@/lib/fallbackTexts";
 import type { WrappedData } from "@/types/wrapped";
-import { BigText, fit } from "../components/BigText";
-import { MediaFade, Note, Slide } from "../components/Slide";
+import { BigText, fit, fitLine } from "../components/BigText";
+import { Media, Note, Slide, Source } from "../components/Slide";
 import { INK } from "../theme";
 
 export function formatMinutes(total: number): string {
@@ -13,14 +13,16 @@ export function formatMinutes(total: number): string {
 }
 
 export function MainStage({ stats, texts, media }: WrappedData) {
-  const stage = stats.zones.find((z) => z.kind === "stage") ?? stats.zones[0];
+  const stage = stats.zones.find((z) => z.kind === "stage");
+  const time = formatMinutes(stage?.minutes ?? 0);
   const item = media.archive.find((m) => m.kind === "video") ?? media.archive.find((m) => m.kind === "photo");
 
   return (
-    <Slide align="top" behind={<MediaFade item={item} />}>
-      <BigText text={formatMinutes(stage?.minutes ?? 0)} size={196} color={INK.pink} />
-      <BigText text={`la ${stage?.name ?? "Main Stage"}`} size={fit(stage?.name ?? "", 112)} delay={14} />
-      <Note style={{ marginTop: 34 }}>{texts.captions.mainStage ?? texts.captions.stage}</Note>
+    <Slide align="top" behind={<Media item={item} />}>
+      <BigText text={time} size={fitLine(time, 240)} color={INK.green} />
+      <BigText text={`la ${stage?.name ?? "Main Stage"}`} size={fit(stage?.name ?? "", 130)} delay={14} />
+      <Note style={{ marginTop: 34 }}>{texts.captions.mainStage}</Note>
+      <Source stats={stats} />
     </Slide>
   );
 }

@@ -10,7 +10,7 @@ export const mockMatches: MediaMatch[] = [
   { ...archivePhoto, id: "a1", src: staticFile("mock/scena.svg"), stage: "main", takenAt: "2026-12-12T10:05:00+02:00", score: 0.71 },
   { ...archivePhoto, id: "a2", src: staticFile("mock/multime.svg"), stage: "main", takenAt: "2026-12-12T11:40:00+02:00", score: 0.66 },
   { ...archivePhoto, id: "a3", src: staticFile("mock/prieteni.svg"), stage: "chill", takenAt: "2026-12-12T13:20:00+02:00", score: 0.58 },
-  { ...archivePhoto, id: "a4", src: staticFile("mock/noapte.svg"), stage: "main", takenAt: "2026-12-12T19:10:00+02:00", score: 0.49 },
+  { ...archivePhoto, id: "a4", src: staticFile("mock/noapte.svg"), stage: "main", takenAt: "2026-12-12T19:10:00+02:00", score: 0.4, sure: false },
 ];
 
 const ownPhoto = { kind: "photo", source: "personal" } as const;

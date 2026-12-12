@@ -18,12 +18,12 @@ type CardProps = {
 function ConsentCard({ symbol, title, text, checked, onChange }: CardProps) {
   return (
     <label
-      className={`block cursor-pointer rounded-3xl border-2 bg-noapte p-5 transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-sodiu ${
-        checked ? "border-sodiu" : "border-hartie/25"
+      className={`block cursor-pointer rounded-3xl border-2 bg-noapte p-5 transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-verde ${
+        checked ? "border-verde" : "border-hartie/25"
       }`}
     >
       <span className="flex items-center gap-4">
-        <DotSymbol name={symbol} className={`size-11 shrink-0 ${checked ? "text-sodiu" : "text-hartie/60"}`} />
+        <DotSymbol name={symbol} className={`size-11 shrink-0 ${checked ? "text-verde" : "text-hartie/60"}`} />
         <span className="flex-1 text-xl font-bold">{title}</span>
         <input
           type="checkbox"
@@ -34,7 +34,7 @@ function ConsentCard({ symbol, title, text, checked, onChange }: CardProps) {
         />
         <span
           aria-hidden
-          className="relative h-8 w-14 shrink-0 rounded-full bg-hartie/25 transition-colors peer-checked:bg-sodiu after:absolute after:top-1 after:left-1 after:size-6 after:rounded-full after:bg-hartie after:transition-transform peer-checked:after:translate-x-6 peer-checked:after:bg-noapte"
+          className="relative h-8 w-14 shrink-0 rounded-full bg-hartie/25 transition-colors peer-checked:bg-verde after:absolute after:top-1 after:left-1 after:size-6 after:rounded-full after:bg-hartie after:transition-transform peer-checked:after:translate-x-6 peer-checked:after:bg-noapte"
         />
       </span>
       <span className="mt-3 block leading-snug text-hartie/80">{text}</span>

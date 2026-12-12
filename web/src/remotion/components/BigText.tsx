@@ -10,7 +10,12 @@ const LETTER_STEP = 1.1;
 /** Cât de mare poate fi textul ca cel mai lung cuvânt să încapă pe ecran. */
 export function fit(text: string, max: number): number {
   const longest = Math.max(...text.split(" ").map((word) => word.length));
-  return Math.min(max, Math.round(920 / (longest * 0.64)));
+  return Math.min(max, Math.round(920 / (longest * 0.5)));
+}
+
+/** Cât de mare poate fi textul ca să încapă tot pe un rând. */
+export function fitLine(text: string, max: number): number {
+  return Math.min(max, Math.round(920 / (text.length * 0.46)));
 }
 
 type Props = {
@@ -30,7 +35,7 @@ export function BigText({ text, size, delay = 0, color = INK.paper, style }: Pro
   const starts = words.map((_, i) => words.slice(0, i).join("").length);
 
   return (
-    <div style={{ fontFamily: display, fontSize: size, lineHeight: 1.02, color, textWrap: "balance", ...style }}>
+    <div style={{ fontFamily: display, fontSize: size, lineHeight: 1.26, textTransform: "uppercase", color, textWrap: "balance", ...style }}>
       {words.map((word, w) => (
         <span key={w}>
           {w > 0 && " "}

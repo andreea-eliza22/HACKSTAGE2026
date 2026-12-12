@@ -51,11 +51,11 @@ export default function UploadPage() {
       }
     >
       <label
-        className={`flex cursor-pointer flex-col items-center gap-4 rounded-3xl border-2 border-hartie/40 bg-noapte px-6 text-center has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-sodiu ${
+        className={`flex cursor-pointer flex-col items-center gap-4 rounded-3xl border-2 border-hartie/40 bg-noapte px-6 text-center has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-verde ${
           photos.length > 0 ? "py-5" : "py-12"
         }`}
       >
-        <DotSymbol name="camera" className={`text-sodiu ${photos.length > 0 ? "w-12" : "w-24"}`} />
+        <DotSymbol name="camera" className={`text-verde ${photos.length > 0 ? "w-12" : "w-24"}`} />
         <span role="status" className="text-xl font-bold">
           {loading ? "Ne uităm la poze…" : photos.length > 0 ? "Mai adaugă" : "Alege poze sau clipuri"}
         </span>
@@ -70,13 +70,13 @@ export default function UploadPage() {
       </label>
 
       {photos.length > 0 && (
-        <ul className="mt-4 grid grid-cols-3 gap-2.5">
+        <ul className="mt-4 flex flex-wrap justify-center gap-2.5">
           {photos.map((p, i) => (
-            <li key={p.id} className="aspect-square overflow-hidden rounded-2xl bg-hartie/10">
+            <li key={p.id} className="h-24 overflow-hidden rounded-2xl bg-hartie/10">
               {p.kind === "video" ? (
-                <video src={p.src} className="h-full w-full object-cover" muted />
+                <video src={p.src} className="h-full w-auto" muted />
               ) : (
-                <img src={p.src} alt={`Poza ta ${i + 1}`} className="h-full w-full object-cover" />
+                <img src={p.src} alt={`Poza ta ${i + 1}`} className="h-full w-auto" />
               )}
             </li>
           ))}

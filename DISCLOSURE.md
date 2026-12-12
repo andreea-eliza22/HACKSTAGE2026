@@ -14,9 +14,11 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2. Fiecare completează partea lui 
 | Parte | Cum |
 |---|---|
 | Ideea și planul tehnic | _de completat_ |
+| Planul actualizat (confirmarea pozelor, artistul calculat din timp, Soundtrack) | document al echipei; implementat cu Claude Code |
 | Scheletul proiectului, datele și imaginile de probă, documentația | generate cu Claude Code, după planul echipei |
 | `ai-service/`, `web/src/lib/api.ts`, instalarea pe telefon și înregistrarea traseului (P1) | generate cu Claude Code, după planul echipei |
 | Textele din Wrapped (`web/src/lib/textTemplates.ts`) | șabloane scrise cu Claude Code; aplicația le alege după statisticile omului |
+| Aspectul aplicației, ecranul de confirmare a pozelor, calculul artistului preferat și slide-ul Soundtrack | generate cu Claude Code, după alegerile echipei |
 | Date, statistici, onboarding (P2) | _de completat_ |
 | Slide-urile și integrarea (P3) | _de completat_ |
 
@@ -31,7 +33,7 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2. Fiecare completează partea lui 
 | NumPy, Uvicorn | BSD-3-Clause |
 | YuNet, detectarea fețelor (`opencv_zoo`) | MIT |
 | SFace, recunoașterea fețelor (`opencv_zoo`) | Apache-2.0 |
-| Fonturile Bricolage Grotesque și Shrikhand (cu „ț” legat la litera existentă) | OFL |
+| Fonturile Anton și Geist | OFL |
 
 ## Date
 

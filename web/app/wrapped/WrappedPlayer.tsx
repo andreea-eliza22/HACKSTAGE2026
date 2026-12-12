@@ -65,13 +65,13 @@ export function WrappedPlayer() {
     setTimeout(() => setCopied(false), 2000);
   }
 
-  // Cât timp se scriu textele: cele trei puncte care apar și între slide-uri.
+  // Cât timp se scriu textele: trei puncte care sar.
   if (!data) {
     return (
       <main className="relative isolate flex flex-1 flex-col items-center justify-center gap-8 px-6 text-center">
         <DotField />
         <div aria-hidden className="flex gap-4">
-          {["bg-amurg", "bg-sodiu", "bg-albastru"].map((color, i) => (
+          {["bg-verde", "bg-roz", "bg-magenta"].map((color, i) => (
             <span
               key={color}
               className={`size-6 rounded-full ${color}`}
@@ -79,7 +79,7 @@ export function WrappedPlayer() {
             />
           ))}
         </div>
-        <p role="status" className="font-display text-[2rem] leading-tight">
+        <p role="status" className="font-display text-[2.3rem] leading-tight uppercase">
           Îți pregătim Wrapped-ul
         </p>
       </main>

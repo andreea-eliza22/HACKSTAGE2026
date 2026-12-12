@@ -26,11 +26,11 @@ export function StepScreen({ step, title, intro, light = 0.55, children, footer 
             <span
               key={n}
               aria-hidden
-              className={`size-3 rounded-full ${n === step ? "bg-sodiu" : n < step ? "bg-sodiu/50" : "bg-hartie/25"}`}
+              className={`size-3 rounded-full ${n === step ? "bg-verde" : n < step ? "bg-verde/50" : "bg-hartie/25"}`}
             />
           ))}
         </div>
-        <h1 className="mt-5 font-display text-[2.6rem] leading-none text-balance">{title}</h1>
+        <h1 className="mt-4 font-display text-[2.9rem] leading-[1.28] uppercase text-balance">{title}</h1>
         <p className="mx-auto mt-3 max-w-80 text-balance text-hartie/80">{intro}</p>
       </header>
 

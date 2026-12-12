@@ -1,6 +1,6 @@
 // Proprietar: P3.
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import type { WrappedData } from "@/types/wrapped";
+import type { Basis, WrappedData } from "@/types/wrapped";
 import { BigText, fit } from "../components/BigText";
 import { Note, Slide } from "../components/Slide";
 import { INK } from "../theme";
@@ -8,7 +8,13 @@ import { INK } from "../theme";
 const PITCH = 45;
 const COLUMNS = 24;
 const ROWS = 9;
-const INKS = [INK.pink, INK.sodium, INK.blue];
+const INKS = [INK.green, INK.pink, INK.magenta];
+
+const SOURCE: Record<Basis, string> = {
+  measured: "Măsurat din locația ta",
+  estimated: "Estimat din locația ta",
+  confirmed: "Confirmat din poze",
+};
 
 /** Barele de sunet din partea de jos, făcute tot din puncte. */
 function Equalizer({ t }: { t: number }) {
@@ -36,17 +42,19 @@ export function Persona({ stats, texts }: WrappedData) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const { artist, reason } = texts.persona;
+  const basis = stats.favoriteArtist?.basis ?? "confirmed";
 
   return (
     <Slide behind={<Equalizer t={frame / fps} />}>
-      <Note delay={0} size={56}>
-        Dacă ai fi un artist, ai fi
-      </Note>
-      <BigText text={artist} size={fit(artist, 210)} delay={14} color={INK.sodium} style={{ marginTop: 24 }} />
-      <Note delay={36} style={{ marginTop: 34 }}>
+      <BigText text="Artistul tău #1" size={130} />
+      <BigText text={artist} size={fit(artist, 300)} delay={16} color={INK.gold} />
+      <Note delay={40} style={{ marginTop: 34 }}>
         {reason}
       </Note>
-      <BigText text={`Genul tău: ${stats.topGenre}`} size={78} delay={46} color={INK.pink} style={{ marginTop: 70 }} />
+      <BigText text={`Genul tău: ${stats.topGenre}`} size={88} delay={50} color={INK.pink} style={{ marginTop: 44 }} />
+      <Note delay={60} size={36} color="rgb(255 255 255 / 0.75)" style={{ marginTop: 26 }}>
+        {stats.simulated && basis !== "confirmed" ? "Date de locație simulate" : SOURCE[basis]}
+      </Note>
     </Slide>
   );
 }

@@ -44,7 +44,7 @@ export function VenueMap({ track, live }: Props) {
         {live && last && me && (
           <g className="fill-noapte">
             <circle cx={me.x} cy={me.y} r={toPixels(last.acc)} fillOpacity={0.2} />
-            <circle cx={me.x} cy={me.y} r={28} className="fill-jar stroke-hartie" strokeWidth={10} />
+            <circle cx={me.x} cy={me.y} r={28} className="fill-verde stroke-noapte" strokeWidth={10} />
           </g>
         )}
       </svg>
