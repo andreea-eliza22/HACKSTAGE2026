@@ -20,6 +20,7 @@ export default function SelfiePage() {
     setPreview(url);
     setError(null);
     setLoading(true);
+    setError(null);
 
     try {
       const matches = await matchSelfie(file);

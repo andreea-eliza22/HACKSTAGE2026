@@ -49,8 +49,16 @@ export const useSessionStore = create<SessionStore>()(
       reset: () => set(initialState),
     }),
     {
-      name: "hackstage-session",
+      name: "crowdr-session",
       storage: createJSONStorage(() => sessionStorage),
+      // Selfie-ul și pozele proprii nu se salvează: URL-urile blob: nu mai merg după reîncărcare.
+      partialize: ({ nickname, consentFace, consentData, matchedPhotos, favoriteArtistIds }) => ({
+        nickname,
+        consentFace,
+        consentData,
+        matchedPhotos,
+        favoriteArtistIds,
+      }),
     }
   )
 );

@@ -37,8 +37,8 @@ instalați nimic în plus ca să începeți.
    - `lineup.json`: `[{ id, artist, stage, start, end, genre, songs: [{ title, year }] }]`
    - `zones.geojson`: desenat pe [geojson.io](https://geojson.io), cu `properties: { id, name, kind }`
    - `tracks/demo-*.json`: trasee simulate, `[{ t, lat, lng }]`, un punct la 1–2 minute
-3. `computeStats(session)` din `web/src/lib/stats/index.ts`. Acum întoarce cifre de probă; îl
-   înlocuiești cu calculul real (`zones.ts`, `schedule.ts`, `distance.ts`, cu Turf.js).
+3. `computeStats(session)` din `web/src/lib/stats/index.ts`. Întoarce `WrappedStats`, din
+   contractul comun. Calculul e în `zones.ts` și `schedule.ts`.
 4. Ecranele, care umplu starea din `session.ts`:
 
 | Ecran | Fișier | Ce folosește |
@@ -54,12 +54,12 @@ instalați nimic în plus ca să începeți.
 ```tsx
 "use client";
 import { ApiError, matchSelfie } from "@/lib/api";
-import { useSession } from "@/lib/session";
+import { useSessionStore } from "@/lib/session";
 
-const update = useSession((s) => s.update);
+const { setSelfieResult } = useSessionStore();
 
 try {
-  update({ matches: await matchSelfie(file) });
+  setSelfieResult(url, await matchSelfie(file));
 } catch (e) {
   // mesajul e deja în română, gata de afișat
   if (e instanceof ApiError) setError(e.message);
@@ -93,8 +93,8 @@ Pozele cu `quality` sub aproximativ 0.3 sunt neclare: marchează-le.
 
 2. Piesele refolosite, în `components/`: `MediaBackground`, `BigNumber`, `CaptionBox`, `Grain`.
    La clipuri, `startSec` și `endSec` spun unde apare omul; în Remotion le înmulțești cu 30 (fps).
-3. Pagina `/wrapped` cu date reale: `computeStats(session)` → `generateTexts(stats)` →
-   `assemble(session, stats, texts)` → Player. Toate trei există deja și merg cu date de probă.
+3. Pagina `/wrapped`: `computeStats(session, track)` → `generateTexts(stats)` →
+   `assemble(session, stats, texts)` → Player. Fără sesiune, arată datele de probă („Alex”).
 4. Un slide fără poze potrivite primește un fundal de culoare, nu dispare. Excepție: slide-ul 2
    dispare dacă omul nu a făcut selfie.
 5. Pe slide-urile cu zone: „date simulate”. Pe ultimul: „made with AI” (cerut de regulament, Art. 9.2).
@@ -141,9 +141,8 @@ iar GPS-ul desenează traseul.
   pe hartă. Zonele ies 10 m din clădire, ca eroarea GPS de lângă perete să nu scoată omul din zonă.
 - Second Stage are id-ul `chill`, ca în `lineup.json` și `archive/metadata.json`. Numele se pot
   schimba oricând, id-urile nu.
-- Pentru statistici: `getVisits(useTrack.getState())` din `web/src/lib/track.ts` întoarce
-  `[{ zoneId, start, end }]`. Minutele pe zonă sunt `end - start`, iar un artist a fost văzut dacă
-  intervalul se suprapune cu momentul lui din `lineup.json`, pe aceeași scenă.
+- `computeStats` ia locurile pe care a apăsat omul. Dacă nu a apăsat niciunul, află singur zonele din
+  GPS. Fără niciun traseu înregistrat, folosește `demo-1.json` și scrie „Date de locație simulate”.
 - Cu un traseu înregistrat, `simulated` devine `false`. Fără el, rămâne traseul de probă.
 - Orele din `lineup.json` trebuie să fie cele la care ne plimbăm, altfel nu se potrivește niciun
   artist. Dacă se mută programul, se mută la fel și `takenAt` din `archive/metadata.json`.
