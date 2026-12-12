@@ -131,11 +131,15 @@ Instalarea merge doar pe adresa publică, cu `https`, nu de pe `localhost` pe te
 
 ## Traseul real, în pavilion
 
-Ecranul `/live` înregistrează un traseu adevărat. GPS-ul în interior greșește cu zeci de metri, deci
-nu ne bazăm pe el ca să aflăm zona: omul apasă pe locul în care a ajuns, iar GPS-ul desenează traseul.
+Ecranul `/live` înregistrează un traseu adevărat prin Halo Events Center (halele D1 și D2, Romexpo).
+GPS-ul poate greși mult în interior, deci nu ne bazăm doar pe el: omul apasă pe locul în care a ajuns,
+iar GPS-ul desenează traseul.
 
-- Butoanele vin din `stages` din `festival.json`. Id-urile sunt aceleași ca în `lineup.json`,
-  `zones.geojson` și `archive/metadata.json`; numele afișat se poate schimba oricând.
+- Harta și butoanele vin din `zones.geojson`: Main Stage în nordul halei D1, Food Court și Second
+  Stage pe laturile halei D2. Zonele ies 10 m din clădire, ca eroarea GPS de lângă perete să nu
+  scoată omul din zonă. Conturul clădirii și etichetele sunt în `web/app/live/venue.ts`.
+- Second Stage are id-ul `chill`, ca în `lineup.json` și `archive/metadata.json`. Numele se pot
+  schimba oricând, id-urile nu.
 - Pentru statistici: `getVisits(useTrack.getState())` din `web/src/lib/track.ts` întoarce
   `[{ zoneId, start, end }]`. Minutele pe zonă sunt `end - start`, iar un artist a fost văzut dacă
   intervalul se suprapune cu momentul lui din `lineup.json`, pe aceeași scenă.
