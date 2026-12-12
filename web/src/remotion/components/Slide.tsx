@@ -7,21 +7,17 @@ import { contain, useRatios } from "../layout";
 import { INK, SAFE_BOTTOM } from "../theme";
 import { Photo } from "./Photo";
 
-const EXIT = 8; // cadre
 const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
-/** Un slide: apare și pleacă lin, cu textul centrat. `align` spune unde stă textul pe înălțime. */
+/** Un slide, cu textul centrat. Luminile dintre slide-uri îi ascund începutul și sfârșitul. `align` spune unde stă textul pe înălțime. */
 export function Slide({ align = "center", behind, children }: {
   align?: "top" | "center";
   /** Ce stă în spatele textului: poze, video, simboluri. */
   behind?: ReactNode;
   children: ReactNode;
 }) {
-  const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
-  const opacity = interpolate(frame, [0, 6, durationInFrames - EXIT, durationInFrames - 1], [0, 1, 1, 0], CLAMP);
   return (
-    <AbsoluteFill style={{ opacity }}>
+    <AbsoluteFill>
       {behind}
       <AbsoluteFill
         style={{
@@ -75,7 +71,7 @@ export function Source({ stats }: { stats: WrappedStats }) {
       ? `Din locația ta, pe baza a ${stats.coveragePct}% din timp`
       : "Din locația ta";
   return (
-    <Note delay={44} size={36} style={{ marginTop: 26, opacity: 0.75 }}>
+    <Note delay={44} size={36} color="rgb(255 255 255 / 0.75)" style={{ marginTop: 26 }}>
       {text}
     </Note>
   );

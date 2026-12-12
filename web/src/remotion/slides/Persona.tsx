@@ -52,7 +52,7 @@ export function Persona({ stats, texts }: WrappedData) {
         {reason}
       </Note>
       <BigText text={`Genul tău: ${stats.topGenre}`} size={88} delay={50} color={INK.pink} style={{ marginTop: 44 }} />
-      <Note delay={60} size={36} style={{ marginTop: 26, opacity: 0.75 }}>
+      <Note delay={60} size={36} color="rgb(255 255 255 / 0.75)" style={{ marginTop: 26 }}>
         {stats.simulated && basis !== "confirmed" ? "Date de locație simulate" : SOURCE[basis]}
       </Note>
     </Slide>

@@ -18,7 +18,7 @@ const LIGHTS = [
 ];
 
 /** De unde pornește fiecare lumină și încotro bate la secunda `t`. Unghiul e față de verticală. */
-export function getBeams(w: number, h: number, t: number) {
+function getBeams(w: number, h: number, t: number) {
   return LIGHTS.map(({ x, ink, middle, reach, period, phase }) => ({
     ink,
     x: x * w,
