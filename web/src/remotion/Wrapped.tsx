@@ -4,6 +4,7 @@ import type { ComponentType } from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
 import { DotField, smooth } from "@/components/scena/DotField";
 import { COVER, LightBurst, REVEAL } from "./components/LightBurst";
+import { Sponsor } from "./components/Sponsor";
 import type { SlideId, WrappedData, WrappedStats, ZoneStat } from "@/types/wrapped";
 import { useRatios } from "./layout";
 import { Intro } from "./slides/Intro";
@@ -89,6 +90,7 @@ export function Wrapped(data: WrappedData) {
           <Slide {...data} />
         </Sequence>
       ))}
+      <Sponsor />
       {timeline.slice(1).map(({ id, from }) => (
         <Sequence key={id} name="lumini" from={from - COVER} durationInFrames={COVER + REVEAL}>
           <LightBurst t={lightTime} pitch={PITCH} />
