@@ -1,133 +1,38 @@
-/* Proprietar: P3. Tema vizuală. Culorile devin clase Tailwind: bg-verde, text-hartie etc.
-   Nuanțele Beach, Please! (negru, verde, magenta, auriu, roșu) și NIBIRU (roz). */
+/* Proprietar: P3. Tema vizuală AFTERGLOW (Beach, Please! + NIBIRU). */
 @import "tailwindcss";
 
 @theme {
+  /* Beach, Please! */
+  --color-bp-bg: #050505;
+  --color-bp-surface: #0c0d0c;
+  --color-bp-surface-2: #161816;
+  --color-bp-surface-3: #232523;
+  --color-bp-green: #00ff00;
+  --color-bp-magenta: #e24cf8;
+  --color-bp-gold: #ffc94d;
+  --color-bp-red: #ff453a;
+
+  /* NIBIRU */
+  --color-nibiru-pink: #ffa0d1;
+  --color-nibiru-pink-text: #ffa4d7;
+
+  /* Alias-uri păstrate temporar ca să nu crape paginile vechi */
   --color-noapte: #050505;
   --color-hartie: #ffffff;
-  --color-verde: #00ff00;
-  --color-roz: #ff6fc0;
-  --color-magenta: #e24cf8;
-  --color-auriu: #ffc94d;
-  --color-rosu: #ff453a;
+  --color-jar: #00ff00;
+  --color-amurg: #ffa0d1;
+  --color-sodiu: #ffc94d;
+  --color-ultraviolet: #e24cf8;
 }
 
-/* Anton: același fișier ca în video, ca telefonul să-l descarce o singură dată. */
-@font-face {
-  font-family: "Crowdr Display";
-  src: url("/fonts/anton-latin.woff2") format("woff2");
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+2000-206F;
-}
-
-@font-face {
-  font-family: "Crowdr Display";
-  src: url("/fonts/anton-latin-ext.woff2") format("woff2");
-  font-display: swap;
-  unicode-range: U+0100-02FF;
-}
-
-/* inline: font-sans vine din next/font, pe <html>. */
+/* inline: fonturile vin din next/font, pe <html>. Clase: font-display, font-sans. */
 @theme inline {
-  --font-display: "Crowdr Display", Impact, sans-serif;
+  --font-display: var(--font-anton);
   --font-sans: var(--font-geist);
 }
 
-:root {
-  /* Înălțimea pe care se poate desena când e instalată: fără zona camerei și fără bara de jos. */
-  --app-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-}
-
-html {
-  /* Altfel, trasul în jos reîncarcă pagina și se pierd pozele alese. */
-  overscroll-behavior-y: none;
-}
-
 body {
-  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
-    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
-  background: var(--color-noapte);
-  color: var(--color-hartie);
+  background: var(--color-bp-bg);
+  color: #ffffff;
   font-family: var(--font-geist), sans-serif;
-}
-
-::selection {
-  background: var(--color-verde);
-  color: var(--color-noapte);
-}
-
-:focus-visible {
-  outline: 3px solid var(--color-verde);
-  outline-offset: 3px;
-}
-
-/* Cele trei puncte de așteptare. */
-@keyframes hop {
-  0%,
-  60%,
-  100% {
-    transform: translateY(0);
-  }
-  30% {
-    transform: translateY(-70%);
-  }
-}
-
-@keyframes turn {
-  to {
-    transform: rotate(1turn);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-play-state: paused !important;
-  }
-}
-
-/* Butonul al doilea: „Înapoi”, „Sari peste”. */
-@utility btn-quiet {
-  display: flex;
-  min-height: 3.75rem;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid rgb(255 255 255 / 0.4);
-  border-radius: 1rem;
-  padding: 0.75rem 1.5rem;
-  background: var(--color-noapte);
-  font-size: 1.125rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-/* Butonul principal, același peste tot. */
-@utility btn-main {
-  display: flex;
-  min-height: 3.75rem;
-  align-items: center;
-  justify-content: center;
-  border-radius: 1rem;
-  padding: 0.75rem 1rem;
-  background: var(--color-verde);
-  color: var(--color-noapte);
-  font-size: 1.25rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition:
-    scale 120ms,
-    background-color 120ms;
-
-  &:hover {
-    background: #7dff7d;
-  }
-
-  &:active {
-    scale: 0.98;
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-    background: #123812;
-    color: rgb(255 255 255 / 0.6);
-  }
 }
