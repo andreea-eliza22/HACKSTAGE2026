@@ -4,6 +4,7 @@ import type { ComponentType } from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
 import { DotField, smooth } from "@/components/scena/DotField";
 import { COVER, LightBurst, REVEAL } from "./components/LightBurst";
+import { Music } from "./components/Music";
 import { Sponsor, type SponsorId } from "./components/Sponsor";
 import type { SlideId, WrappedData, WrappedStats, ZoneStat } from "@/types/wrapped";
 import { useRatios } from "./layout";
@@ -84,6 +85,7 @@ export function Wrapped(data: WrappedData) {
 
   return (
     <AbsoluteFill style={{ isolation: "isolate", overflow: "hidden", background: INK.night, color: INK.paper }}>
+      <Music />
       <DotField t={lightTime} pitch={PITCH} light={0.75} />
 
       {timeline.map(({ id, Slide, sponsor, from, duration }) => (

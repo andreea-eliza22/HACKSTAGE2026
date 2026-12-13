@@ -52,4 +52,4 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2.
 | Cei 2.000 de participanți din panoul organizatorilor | inventați de codul nostru și marcați DEMO; Wrapped-urile reale se numără separat |
 | Desenul hărții (`event-map.webp`) | schițat de P1 și îmbunătățit cu Gemini |
 | Coordonatele hărții și ale zonelor | așezate după conturul clădirii din OpenStreetMap, © OpenStreetMap contributors, ODbL |
-| Muzica | video-ul nu are muzică |
+| Muzica | compusă din cod, cu Claude Code (`docs/muzica.mjs`); nu folosește piese sau sunete existente |
