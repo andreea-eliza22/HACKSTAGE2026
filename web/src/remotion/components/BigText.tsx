@@ -46,13 +46,14 @@ export function BigText({ text, size, delay = 0, color = INK.paper, style }: Pro
                 fps,
                 config: { damping: 13, stiffness: 190, mass: 0.6 },
               });
+              const still = Math.abs(1 - pop) < 0.001; // s-a așezat: fără transformare, descărcarea merge mai repede
               return (
                 <span
                   key={l}
                   style={{
                     display: "inline-block",
                     opacity: Math.min(1, pop * 2),
-                    transform: `translateY(${(1 - pop) * 0.45}em)`,
+                    transform: still ? undefined : `translateY(${(1 - pop) * 0.45}em)`,
                   }}
                 >
                   {letter}

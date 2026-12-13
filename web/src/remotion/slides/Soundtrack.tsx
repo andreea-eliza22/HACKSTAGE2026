@@ -1,5 +1,5 @@
 // Proprietar: P1. O piesă de artistul preferat și un vinil care se învârte.
-import type { CSSProperties } from "react";
+import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import type { WrappedData } from "@/types/wrapped";
 import { BigText, fit } from "../components/BigText";
@@ -8,10 +8,34 @@ import { INK } from "../theme";
 
 const SIZE = 700;
 
-/** Lumina de pe disc: două dâre albe, față în față. Ele arată că se învârte. */
-const SHINE =
-  "conic-gradient(from 20deg, transparent 0deg, rgb(255 255 255 / 0.5) 25deg, transparent 50deg 180deg, rgb(255 255 255 / 0.5) 205deg, transparent 230deg)";
-const GROOVES = "repeating-radial-gradient(circle, #1b1b1b 0 5px, #2c2c2c 6px 7px, #1b1b1b 8px 9px)";
+/** Discul: șanțuri și două dâre albe, față în față, care arată că se învârte. Pe canvas, ca să iasă și la descărcare. */
+function drawDisc(ctx: CanvasRenderingContext2D) {
+  const r = SIZE / 2;
+  ctx.clearRect(0, 0, SIZE, SIZE);
+  ctx.beginPath();
+  ctx.arc(r, r, r, 0, 7);
+  ctx.fillStyle = "#1b1b1b";
+  ctx.fill();
+
+  ctx.strokeStyle = "#2c2c2c";
+  ctx.lineWidth = 2;
+  for (let groove = 6.5; groove < r; groove += 9) {
+    ctx.beginPath();
+    ctx.arc(r, r, groove, 0, 7);
+    ctx.stroke();
+  }
+
+  const shine = ctx.createConicGradient(((20 - 90) * Math.PI) / 180, r, r);
+  for (const from of [0, 180]) {
+    shine.addColorStop(from / 360, "rgb(255 255 255 / 0)");
+    shine.addColorStop((from + 25) / 360, "rgb(255 255 255 / 0.5)");
+    shine.addColorStop((from + 50) / 360, "rgb(255 255 255 / 0)");
+  }
+  ctx.beginPath();
+  ctx.arc(r, r, r, 0, 7);
+  ctx.fillStyle = shine;
+  ctx.fill();
+}
 
 const circle = (size: number, background: string): CSSProperties => ({
   position: "absolute",
@@ -24,6 +48,8 @@ const circle = (size: number, background: string): CSSProperties => ({
 });
 
 function Vinyl() {
+  const disc = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => drawDisc(disc.current!.getContext("2d")!), []);
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const scale = interpolate(frame, [4, 24], [0.6, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -38,7 +64,7 @@ function Vinyl() {
         transform: `rotate(${(frame / fps) * 70}deg) scale(${scale})`,
       }}
     >
-      <div style={circle(SIZE, `${SHINE}, ${GROOVES}`)} />
+      <canvas ref={disc} width={SIZE} height={SIZE} style={{ position: "absolute", inset: 0 }} />
       <div style={circle(250, INK.night)} />
       <div style={circle(234, INK.magenta)} />
       <div style={circle(44, INK.night)} />
