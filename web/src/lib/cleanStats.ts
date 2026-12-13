@@ -2,6 +2,7 @@
 // luăm doar id-uri cunoscute și numere, deci niciun text liber nu ajunge la model sau în baza de date.
 import lineup from "@/data/lineup.json";
 import zones from "@/data/zones.geojson";
+import { QUARTERS } from "@/lib/quarters";
 import type { AttendedSet, Basis, WrappedStats } from "@/types/wrapped";
 
 const BASES: Basis[] = ["measured", "estimated", "confirmed"];
@@ -18,6 +19,11 @@ export function cleanStats(body: Record<string, unknown>): WrappedStats {
       ? [{ artist: show.artist, stage: show.stage, minutes: count(set.minutes, 1440), basis }]
       : [];
   });
+  const timeline = new Map<number, string>(); // o singură zonă pe sfert de oră
+  for (const { quarter, zoneId } of list(body.timeline)) {
+    const known = zones.features.find(({ properties }) => properties?.id === zoneId)?.properties;
+    if (known && typeof quarter === "number" && quarter in QUARTERS) timeline.set(quarter, known.id);
+  }
   const favorite = lineup.find(({ artist }) => artist === setsAttended[0]?.artist);
   return {
     festivalName: "HACKSTAGE",
@@ -31,6 +37,7 @@ export function cleanStats(body: Record<string, unknown>): WrappedStats {
     setsAttended,
     favoriteArtist: favorite && { ...setsAttended[0], song: favorite.songs[0].title },
     topGenre: lineup.find(({ genre }) => genre === body.topGenre)?.genre,
+    timeline: [...timeline].map(([quarter, zoneId]) => ({ quarter, zoneId })),
     coveragePct: 0,
     groupPhotos: count(body.groupPhotos, 1000),
     archiveMatches: count(body.archiveMatches, 1000),

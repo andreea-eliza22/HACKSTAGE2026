@@ -173,6 +173,8 @@ a fost cineva și când.
   cerere, din `web/src/lib/server/db.ts`.
 - Ajung acolo doar pașii și minutele celor care au pornit „Pentru organizatori” pe ecranul de acord:
   fără nume, poze sau coordonate. Sub 10 oameni, panoul nu arată numărul exact.
+- Graficul pe sferturi de oră se face din `quarter_counts`, unde stă doar suma pe zonă, nu drumul cuiva.
+- Testele statisticilor sunt în `web/src/lib/stats/stats.test.ts`; `npm test` le rulează.
 - Fără locație înregistrată, minutele vin din traseul de probă și se salvează ca DEMO.
 
 ---

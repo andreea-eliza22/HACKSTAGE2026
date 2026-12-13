@@ -14,6 +14,8 @@ const MAX_FILES_PER_CALL = 20;
 // Un server gratuit care „doarme” poate avea nevoie de aproape un minut ca să pornească.
 const TIMEOUT_MS = 90_000;
 const TEXTS_TIMEOUT_MS = 12_000;
+const MAX_PHOTOS_FOR_AZURE = 15;
+const THEMES_TIMEOUT_MS = 18_000;
 
 const MESSAGES = {
   no_face: "Nu am găsit nicio față în poză. Încearcă într-un loc mai luminat.",
@@ -55,7 +57,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 /** Micșorează poza în browser. Trecerea prin canvas șterge și metadatele (inclusiv GPS-ul). */
-async function shrink(file: File, maxSide: number): Promise<Blob> {
+async function shrink(file: Blob, maxSide: number): Promise<Blob> {
   const bitmap = await createImageBitmap(file).catch(() => {
     throw new ApiError("bad_image");
   });
@@ -106,6 +108,36 @@ export async function matchSelfie(file: File): Promise<MediaMatch[]> {
     body: form,
   });
   return matches;
+}
+
+/** Temele pozelor fără nicio față, de la modelul din Azure. Dacă nu răspunde, rămân "other". */
+async function readThemes(photos: { item: MediaItem; blob: Blob }[]): Promise<void> {
+  for (let i = 0; i < photos.length; i += MAX_PHOTOS_FOR_AZURE) {
+    const batch = photos.slice(i, i + MAX_PHOTOS_FOR_AZURE);
+    try {
+      const images = await Promise.all(batch.map(async ({ blob }) => toDataUrl(await shrink(blob, 512))));
+      const res = await fetch("/api/poze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(images),
+        signal: AbortSignal.timeout(THEMES_TIMEOUT_MS),
+      });
+      if (!res.ok) throw new Error(`/api/poze: ${res.status}`);
+      const themes: NonNullable<MediaItem["category"]>[] = await res.json();
+      batch.forEach(({ item }, n) => (item.category = themes[n] ?? "other"));
+    } catch (e) {
+      console.warn("Azure nu a sortat pozele", e);
+    }
+  }
+}
+
+function toDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
 }
 
 type ClassifiedItem = {
@@ -164,6 +196,13 @@ export async function classifyMedia(files: File[]): Promise<MediaItem[]> {
       console.warn("/classify nu a răspuns, pozele rămân fără temă", e);
     }
   }
+
+  // Doar pozele în care serviciul nostru nu a găsit nicio față pleacă mai departe, la Azure.
+  await readThemes(
+    photos
+      .map(({ id, blob }) => ({ item: byId.get(id)!, blob }))
+      .filter(({ item }) => item.faces === 0 && item.category === "other"),
+  );
 
   return [...byId.values()].sort((a, b) => (a.takenAt ?? "").localeCompare(b.takenAt ?? ""));
 }

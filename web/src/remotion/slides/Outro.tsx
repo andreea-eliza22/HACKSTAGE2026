@@ -5,11 +5,20 @@ import { BigText, fit } from "../components/BigText";
 import { Note, Slide } from "../components/Slide";
 import { INK } from "../theme";
 
+/** „450 m” sau „1,2 km”, rotunjit în jos: e o distanță minimă. */
+function formatMeters(meters: number) {
+  return meters < 1000
+    ? `${Math.floor(meters / 50) * 50} m`
+    : `${(Math.floor(meters / 100) / 10).toLocaleString("ro-RO")} km`;
+}
+
 export function Outro({ user, stats, texts }: WrappedData) {
+  const walked = stats.metersWalked ?? 0;
   const summary = [
     stats.archiveMatches > 0 && cu(stats.archiveMatches, "apariție în arhivă", "apariții în arhivă"),
     stats.setsAttended.length > 0 && cu(stats.setsAttended.length, "concert", "concerte"),
     stats.groupPhotos > 0 && cu(stats.groupPhotos, "poză de grup", "poze de grup"),
+    walked >= 100 && `Cel puțin ${formatMeters(walked)} pe jos`,
     texts.persona.artist && `Artistul tău: ${texts.persona.artist}`,
   ].filter((line): line is string => !!line);
 

@@ -34,7 +34,7 @@ Site-ul e la http://localhost:3000. Merge din prima, cu date de probă, fără c
 |---|---|
 | `npm run dev` | site-ul, cu reîncărcare automată |
 | `npm run studio` | Remotion Studio: slide-urile, cu date de probă |
-| `npm run check` | tipuri, lint și build; rulează-l înainte de merge |
+| `npm run check` | tipuri, lint, teste și build; rulează-l înainte de merge |
 
 Pentru date reale, copiază `web/.env.example` ca `web/.env.local`, pune `NEXT_PUBLIC_USE_MOCKS=false`
 și adresa serviciului AI. Serviciul se pornește după [ai-service/README.md](ai-service/README.md).

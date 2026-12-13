@@ -43,7 +43,8 @@ NEXT_PUBLIC_AI_URL=http://localhost:8000
 ```
 
 **Nu folosim `ANTHROPIC_API_KEY`**, pentru că se plătește. Textele din Wrapped
-nu trec pe aici: le alege Azure OpenAI, din `web/app/api/texte/route.ts`. Pozele fără fețe primesc tema `other`. Dacă o adăugați vreodată,
+nu trec pe aici: le alege Azure OpenAI, din `web/app/api/texte/route.ts`. Pozele fără fețe primesc aici tema `other`, iar site-ul le cere tema tot de la Azure, din
+`web/app/api/poze/route.ts`. Dacă adăugați vreodată cheia,
 doar ca secret pe server, scrieți și în ecranul de acord că datele pleacă la Claude.
 
 ## Indexarea arhivei

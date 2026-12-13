@@ -3,6 +3,7 @@
 import postgres, { type Sql } from "postgres";
 import lineup from "@/data/lineup.json";
 import { EVENT_TYPES, type EventType } from "@/lib/events";
+import { minutesFromOpening, QUARTER_MINUTES, QUARTERS } from "@/lib/quarters";
 import type { WrappedStats } from "@/types/wrapped";
 
 /** Sub atâția oameni, un număr ar putea spune ceva despre cineva anume, deci nu îl arătăm. */
@@ -18,8 +19,11 @@ const DEMO_ZONES = [
   { id: "entrance", chance: 0.9, from: 3, to: 15 },
 ];
 /** Cât de des ajung la fiecare concert, în ordinea din lineup.json. */
-const DEMO_SETS = lineup.map(({ artist }, i) => ({
+const DEMO_SETS = lineup.map(({ artist, stage, start, end }, i) => ({
   artist,
+  stage,
+  from: minutesFromOpening(start),
+  length: minutesFromOpening(end) - minutesFromOpening(start),
   chance: [0.38, 0.47, 0.29, 0.64, 0.55, 0.5, 0.79][i] ?? 0.4,
 }));
 /** Câți ajung la fiecare pas. */
@@ -54,7 +58,7 @@ async function getSql(): Promise<Sql> {
 function prepare(sql: Sql) {
   return sql.begin(async (tx) => {
     await tx`select pg_advisory_xact_lock(20261213)`; // două cereri deodată nu pun datele de două ori
-    const [{ done }] = await tx`select to_regclass('public.set_minutes') is not null as done`;
+    const [{ done }] = await tx`select to_regclass('public.quarter_counts') is not null as done`;
     if (done) return;
 
     await tx`
@@ -81,6 +85,15 @@ function prepare(sql: Sql) {
         basis text not null,
         is_demo boolean not null default false,
         primary key (visit_id, artist)
+      )`;
+    // Câți erau în fiecare zonă, pe sferturi de oră. Doar suma: nu se poate reface drumul unui om.
+    await tx`
+      create table quarter_counts (
+        zone_id text not null,
+        quarter int not null,
+        people int not null,
+        is_demo boolean not null default false,
+        primary key (zone_id, quarter, is_demo)
       )`;
 
     // Hazardul vine din md5, nu din random(): Postgres îl poate calcula o singură dată pentru toți.
@@ -109,6 +122,34 @@ function prepare(sql: Sql) {
       from events e
       cross join jsonb_to_recordset(${tx.json(DEMO_SETS)}) as s(artist text, chance float8)
       where e.type = 'wrapped' and pg_temp.luck(s.artist || e.visit_id) < s.chance`;
+    // La concert, omul vine oricând cât să încapă minutele lui. La mâncare se duce mai ales în pauzele dintre
+    // concerte, la intrare în primele ore, iar în rest trece pe oriunde. Minutele sunt numărate de la deschidere.
+    await tx`
+      insert into quarter_counts (zone_id, quarter, people, is_demo)
+      select stay.zone_id, q, count(distinct stay.visit_id), true
+      from (
+        select m.visit_id, s.stage as zone_id, m.minutes::float8 as minutes,
+          s.from + pg_temp.luck('loc' || s.artist || m.visit_id) * greatest(s.length - m.minutes, 0) as start
+        from set_minutes m
+        join jsonb_to_recordset(${tx.json(DEMO_SETS)}) as s(artist text, stage text, "from" float8, length float8)
+          on s.artist = m.artist
+        union all
+        select z.visit_id, z.zone_id, case when z.zone_id = 'main' then 0.2 else 1 end * z.minutes,
+          case
+            when z.zone_id = 'food' and l.which < 0.5 then 90 + l.spot * 90
+            when z.zone_id = 'food' and l.which < 0.8 then 260 + l.spot * 50
+            when z.zone_id = 'food' then 530 + l.spot * 40
+            when z.zone_id = 'entrance' then l.spot * 150
+            else l.spot * 580
+          end
+        from zone_minutes z
+        cross join lateral (
+          select pg_temp.luck('pauza' || z.zone_id || z.visit_id) as which, pg_temp.luck('ora' || z.zone_id || z.visit_id) as spot
+        ) l
+      ) stay
+      join generate_series(0, ${QUARTERS.length - 1}::int) q
+        on (q + 0.5) * ${QUARTER_MINUTES}::int >= stay.start and (q + 0.5) * ${QUARTER_MINUTES}::int < stay.start + stay.minutes
+      group by stay.zone_id, q`;
   });
 }
 
@@ -131,6 +172,11 @@ export async function saveEvent(visitId: string, type: EventType, stats?: Wrappe
         insert into set_minutes values (${visitId}, ${artist}, ${minutes}, ${basis}, ${stats.simulated})
         on conflict do nothing`;
     }
+    for (const { quarter, zoneId } of stats.timeline ?? []) {
+      await tx`
+        insert into quarter_counts values (${zoneId}, ${quarter}, 1, ${stats.simulated})
+        on conflict (zone_id, quarter, is_demo) do update set people = quarter_counts.people + 1`;
+    }
   });
 }
 
@@ -141,12 +187,13 @@ export type DashboardData = {
   lastReal: string | null; // ultimul Wrapped al unui om real
   zones: Crowd[];
   artists: Crowd[];
+  quarters: { id: string; quarter: number; people: number | null }[];
 };
 
 export async function getDashboard(): Promise<DashboardData> {
   const sql = await getSql();
   // Pragul e pus aici, în cerere: numerele mici nu părăsesc baza de date.
-  const [counts, [last], zones, artists] = await Promise.all([
+  const [counts, [last], zones, artists, quarters] = await Promise.all([
     sql`select type, count(*)::int as total, (count(*) filter (where not is_demo))::int as real
         from events group by type`,
     sql`select max(at) as at from events where type = 'wrapped' and not is_demo`,
@@ -158,6 +205,8 @@ export async function getDashboard(): Promise<DashboardData> {
           case when count(*) >= ${MIN_PEOPLE} then count(*)::int end as people,
           case when count(*) >= ${MIN_PEOPLE} then round(avg(nullif(minutes, 0)))::int end as minutes
         from set_minutes group by artist order by count(*) desc`,
+    sql`select zone_id as id, quarter, case when sum(people) >= ${MIN_PEOPLE} then sum(people)::int end as people
+        from quarter_counts group by zone_id, quarter order by quarter`,
   ]);
   return {
     steps: EVENT_TYPES.map((type) => {
@@ -167,5 +216,6 @@ export async function getDashboard(): Promise<DashboardData> {
     lastReal: last.at ? new Date(last.at).toISOString() : null,
     zones: [...zones] as Crowd[],
     artists: [...artists] as Crowd[],
+    quarters: [...quarters] as DashboardData["quarters"],
   };
 }

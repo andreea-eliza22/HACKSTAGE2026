@@ -1,8 +1,10 @@
 import festival from "@/data/festival.json";
 import demoTrack from "@/data/tracks/demo-1.json";
 import type { UserSession } from "@/lib/session";
+import { computeTimeline } from "@/lib/quarters";
 import { emptyTrack, getVisits, type Track } from "@/lib/track";
 import type { WrappedStats } from "@/types/wrapped";
+import { computeMeters } from "./distance";
 import { computeAttendedSets, pickFavoriteArtist, pickTopGenre } from "./schedule";
 import { computeZoneStats, getCoverage, visitsFromPoints } from "./zones";
 
@@ -36,6 +38,8 @@ export function computeStats(session: UserSession, track: Track = emptyTrack): W
     topGenre: pickTopGenre(sets),
     groupPhotos: session.uploadedPhotos.filter(({ category }) => category === "friends").length,
     archiveMatches: session.matchedPhotos.length,
+    metersWalked: computeMeters(points),
+    timeline: computeTimeline(visits),
     coveragePct,
     simulated,
   };

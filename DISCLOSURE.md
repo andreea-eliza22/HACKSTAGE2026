@@ -8,7 +8,7 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2. Fiecare completează partea lui 
 |---|---|
 | Claude Code (Anthropic) | scrierea codului, vezi mai jos |
 | YuNet și SFace, rulate pe serverul nostru | în aplicație: găsirea omului în arhivă după selfie |
-| gpt-4.1-mini, prin Azure OpenAI | în aplicație: alege, dintre șabloanele noastre, textele care se leagă cel mai bine pentru om. Primește doar statistici, fără nume și fără poze |
+| gpt-4.1-mini, prin Azure OpenAI | în aplicație: alege, dintre șabloanele noastre, textele care se leagă cel mai bine pentru om. Pentru texte primește doar statistici. Tot el alege tema (scenă, mâncare sau altceva) pozelor încărcate în care nu am găsit nicio față: le primește micșorate la 512 px, fără nume și fără metadate |
 
 ## Ce a fost generat sau asistat de AI
 
@@ -32,6 +32,7 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2. Fiecare completează partea lui 
 | Remotion | [licența Remotion](https://remotion.dev/license), gratuită pentru echipe mici |
 | OpenCV | Apache-2.0 |
 | postgres (Postgres.js) | Unlicense |
+| Vitest, doar pentru teste | MIT |
 | FastAPI, Anthropic SDK pentru Python | MIT |
 | NumPy, Uvicorn | BSD-3-Clause |
 | YuNet, detectarea fețelor (`opencv_zoo`) | MIT |
