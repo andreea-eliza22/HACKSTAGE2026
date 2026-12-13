@@ -1,12 +1,13 @@
 // Face din Wrapped un fișier MP4, direct în browser: nimic nu pleacă pe vreun server.
 import type { WrappedData } from "@/types/wrapped";
+import { ExportMusic } from "@/remotion/components/Music";
 import { ExportClip } from "@/remotion/components/Slide";
 import { FPS, getDuration, HEIGHT, WIDTH, Wrapped } from "@/remotion/Wrapped";
 
 /** `onProgress` primește partea gata, de la 0 la 1. Aruncă dacă browserul nu poate face video-ul. */
 export async function exportVideo(data: WrappedData, onProgress: (done: number) => void): Promise<Blob> {
   // Încărcat doar la cerere, ca pagina să pornească la fel de repede.
-  const [{ renderMediaOnWeb }, { Video }] = await Promise.all([
+  const [{ renderMediaOnWeb }, { Audio, Video }] = await Promise.all([
     import("@remotion/web-renderer"),
     import("@remotion/media"),
   ]);
@@ -14,9 +15,11 @@ export async function exportVideo(data: WrappedData, onProgress: (done: number) 
     <Video src={src} trimBefore={start} muted objectFit="cover" style={{ width: "100%", height: "100%" }} />
   );
   const WrappedForExport = (props: WrappedData) => (
-    <ExportClip value={renderClip}>
-      <Wrapped {...props} />
-    </ExportClip>
+    <ExportMusic value={(src, volume) => <Audio src={src} volume={volume} />}>
+      <ExportClip value={renderClip}>
+        <Wrapped {...props} />
+      </ExportClip>
+    </ExportMusic>
   );
   const { getBlob } = await renderMediaOnWeb({
     composition: {
@@ -31,7 +34,6 @@ export async function exportVideo(data: WrappedData, onProgress: (done: number) 
     inputProps: data,
     container: "mp4",
     videoCodec: "h264",
-    muted: true,
     pageResponsiveness: "low", // pagina e oprită oricum; așa merge mai repede
     onProgress: ({ progress }) => onProgress(progress),
   });

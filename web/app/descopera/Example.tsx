@@ -18,6 +18,7 @@ export function Example() {
           style={{ width: "min(86vw, 44dvh)", aspectRatio: "9 / 16" }}
           controls
           autoPlay
+          initiallyMuted
           loop
         />
       </div>
