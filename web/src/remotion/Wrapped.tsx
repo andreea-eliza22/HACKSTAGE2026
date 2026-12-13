@@ -4,6 +4,7 @@ import type { ComponentType } from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
 import { DotField, smooth } from "@/components/scena/DotField";
 import { COVER, LightBurst, REVEAL } from "./components/LightBurst";
+import { Sponsor, type SponsorId } from "./components/Sponsor";
 import type { SlideId, WrappedData, WrappedStats, ZoneStat } from "@/types/wrapped";
 import { useRatios } from "./layout";
 import { Intro } from "./slides/Intro";
@@ -30,6 +31,7 @@ type SlideDef = {
   Slide: ComponentType<WrappedData>;
   /** Cât se poate citi, fără timpul în care îl acoperă luminile. */
   seconds: number;
+  sponsor: SponsorId;
   /** Un slide fără date nu apare, în loc să arate zero. */
   when?: (stats: WrappedStats) => boolean;
 };
@@ -38,15 +40,15 @@ const hasZone = (kind: ZoneStat["kind"]) => (stats: WrappedStats) => stats.zones
 const hasArtist = (stats: WrappedStats) => !!stats.favoriteArtist;
 
 const ALL_SLIDES: SlideDef[] = [
-  { id: "intro", Slide: Intro, seconds: 2.3 },
-  { id: "found", Slide: Found, seconds: 3.6, when: (stats) => stats.archiveMatches > 0 },
-  { id: "mainStage", Slide: MainStage, seconds: 2.8, when: hasZone("stage") },
-  { id: "persona", Slide: Persona, seconds: 3.8, when: hasArtist },
-  { id: "moments", Slide: Moments, seconds: 3.4, when: hasArtist },
-  { id: "friends", Slide: Friends, seconds: 2.6, when: (stats) => stats.groupPhotos > 0 },
-  { id: "foodCourt", Slide: FoodCourt, seconds: 2.4, when: hasZone("food") },
-  { id: "soundtrack", Slide: Soundtrack, seconds: 2.8, when: hasArtist },
-  { id: "outro", Slide: Outro, seconds: 4.5 },
+  { id: "intro", Slide: Intro, seconds: 2.3, sponsor: "mascan" },
+  { id: "found", Slide: Found, seconds: 3.6, sponsor: "burgr", when: (stats) => stats.archiveMatches > 0 },
+  { id: "mainStage", Slide: MainStage, seconds: 2.8, sponsor: "boxa", when: hasZone("stage") },
+  { id: "persona", Slide: Persona, seconds: 3.8, sponsor: "mascan", when: hasArtist },
+  { id: "moments", Slide: Moments, seconds: 3.4, sponsor: "burgr", when: hasArtist },
+  { id: "friends", Slide: Friends, seconds: 2.6, sponsor: "mascan", when: (stats) => stats.groupPhotos > 0 },
+  { id: "foodCourt", Slide: FoodCourt, seconds: 2.4, sponsor: "burgr", when: hasZone("food") },
+  { id: "soundtrack", Slide: Soundtrack, seconds: 2.8, sponsor: "boxa", when: hasArtist },
+  { id: "outro", Slide: Outro, seconds: 4.5, sponsor: "mascan" },
 ];
 
 /** Slide-urile care apar și când începe fiecare. Vin unul după altul, fără pauză. */
@@ -84,9 +86,10 @@ export function Wrapped(data: WrappedData) {
     <AbsoluteFill style={{ isolation: "isolate", overflow: "hidden", background: INK.night, color: INK.paper }}>
       <DotField t={lightTime} pitch={PITCH} light={0.75} />
 
-      {timeline.map(({ id, Slide, from, duration }) => (
+      {timeline.map(({ id, Slide, sponsor, from, duration }) => (
         <Sequence key={id} name={id} from={from} durationInFrames={duration}>
           <Slide {...data} />
+          <Sponsor id={sponsor} />
         </Sequence>
       ))}
       {timeline.slice(1).map(({ id, from }) => (

@@ -46,7 +46,7 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2.
 |---|---|
 | Pozele din arhivă | poze mai vechi ale echipei, dinainte de eveniment; cei care apar și-au dat acordul. Orele și zonele lor sunt puse de noi, ca să se potrivească în programul de probă |
 | Clipurile de la concerte | filmate de echipă |
-| Programul, artiștii și piesele | inventate pentru demo |
+| Programul, artiștii, piesele și brandurile partenere (Mascan, BurgrWarrior, BoxaNova) | inventate pentru demo |
 | Pozele de probă din `/crowdr` | [Lorem Picsum](https://picsum.photos) |
 | Traseele GPS | `tracks/demo-*.json` sunt simulate și etichetate „date simulate”; cele de la `/live` sunt înregistrate de echipă la eveniment |
 | Cei 2.000 de participanți din panoul organizatorilor | inventați de codul nostru și marcați DEMO; Wrapped-urile reale se numără separat |
