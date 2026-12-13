@@ -43,6 +43,8 @@ export type WrappedStats = {
   setsAttended: AttendedSet[]; // cele mai lungi primele, apoi cele dovedite doar cu poze
   favoriteArtist?: AttendedSet & { song: string }; // calculat, nu ales; lipsește fără niciun concert
   topGenre?: string;
+  metersWalked?: number; // cel puțin atât, din punctele GPS
+  timeline?: { quarter: number; zoneId: string }[]; // unde era în fiecare sfert de oră (lib/quarters.ts)
   coveragePct: number; // cât din timpul înregistrat știm unde a fost omul
   groupPhotos: number; // pozele proprii din categoria "friends" (2+ fețe)
   archiveMatches: number;

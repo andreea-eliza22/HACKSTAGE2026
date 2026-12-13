@@ -6,6 +6,7 @@ import type { EventType } from "@/lib/events";
 import { cu } from "@/lib/fallbackTexts";
 import type { Crowd, DashboardData } from "@/lib/server/db";
 import { map, zones } from "../live/venue";
+import { Evolution } from "./Evolution";
 
 const REFRESH_MS = 3_000;
 
@@ -210,10 +211,14 @@ export function Dashboard({ initial }: { initial: DashboardData | null }) {
         </Panel>
       </div>
 
+      <Panel title="Unde erau, din sfert în sfert de oră">
+        <Evolution quarters={data.quarters} />
+      </Panel>
+
       <footer className="text-hartie/70">
         <p>
           Cifrele sunt despre participanții CROWDR care au acceptat statisticile, nu despre tot festivalul. Zonele și
-          concertele cu mai puțin de 10 oameni apar ca „sub 10”. Nu păstrăm aici nume, poze sau trasee.
+          concertele cu mai puțin de 10 oameni apar ca „sub 10”. Nu păstrăm aici nume, poze sau trasee, doar câți erau în fiecare zonă.
         </p>
         {offline && <p className="mt-1 font-bold text-auriu">Baza de date nu răspunde acum; vezi ultimele cifre primite.</p>}
       </footer>
