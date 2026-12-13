@@ -1,6 +1,6 @@
 # Ce am folosit
 
-Cerut de regulamentul HACKSTAGE 2026, Art. 5.2. Completat de toată echipa.
+Cerut de regulamentul HACKSTAGE 2026, Art. 5.2.
 
 ## Unelte AI
 
