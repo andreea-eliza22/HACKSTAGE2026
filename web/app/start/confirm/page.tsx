@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { StepScreen } from "@/components/StepScreen";
+import { logEvent } from "@/lib/events";
 import { useSessionStore } from "@/lib/session";
 import { small } from "@/remotion/components/Photo";
 import type { MediaMatch } from "@/types/wrapped";
@@ -30,6 +31,7 @@ export default function ConfirmPage() {
 
   const handleNext = () => {
     confirmPhotos(foundPhotos.filter(({ id }) => selected.includes(id)));
+    if (selected.length > 0) logEvent("photos");
     router.push("/start/upload");
   };
 

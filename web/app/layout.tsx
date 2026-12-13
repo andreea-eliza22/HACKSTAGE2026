@@ -1,40 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Geist } from "next/font/google";
+import { Geist } from "next/font/google";
+import { InstallBar } from "@/components/InstallBar";
 import "./globals.css";
 
 // latin-ext conține diacriticele românești.
-const display = Anton({
-  weight: "400",
-  variable: "--font-anton",
-  subsets: ["latin", "latin-ext"],
-});
-
-const body = Geist({
-  variable: "--font-geist",
-  subsets: ["latin", "latin-ext"],
-});
+const body = Geist({ variable: "--font-geist", subsets: ["latin", "latin-ext"] });
 
 export const metadata: Metadata = {
-  title: "AFTERGLOW – Beach, Please!",
-  description: "Amintirea ta de la Beach, Please!, într-un singur story.",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "black-translucent",
-    title: "AFTERGLOW",
-  },
+  title: "CROWDR – Festival Wrapped",
+  description: "Festivalul tău, într-un singur video.",
+  // iPhone nu citește tot din manifest.ts.
+  appleWebApp: { title: "CROWDR", statusBarStyle: "black-translucent" },
 };
 
-export const viewport: Viewport = {
-  themeColor: "#050505",
-  width: "device-width",
-  initialScale: 1,
-  maximumScale: 1,
-};
+// "cover": aplicația ocupă tot ecranul; globals.css ține conținutul departe de cameră și de margini.
+export const viewport: Viewport = { themeColor: "#050505", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ro" className={`${display.variable} ${body.variable} antialiased`}>
-      <body className="flex min-h-dvh flex-col bg-[#050505] font-[family-name:var(--font-geist)] text-white">
+    <html lang="ro" className={`${body.variable} antialiased`}>
+      <body className="flex min-h-dvh flex-col">
+        <InstallBar />
         {children}
       </body>
     </html>

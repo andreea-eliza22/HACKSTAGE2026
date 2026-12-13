@@ -6,6 +6,8 @@ export interface UserSession {
   nickname: string;
   consentFace: boolean;
   consentData: boolean;
+  consentStats: boolean; // opțional: pașii și statisticile ajung la organizatori, fără nume
+  visitId: string; // aleator, nou la fiecare acord; nu spune cine e omul
   selfiePreviewUrl: string | null;
   foundPhotos: MediaMatch[]; // ce a găsit căutarea după selfie
   matchedPhotos: MediaMatch[]; // ce a confirmat omul; doar astea ajung în Wrapped
@@ -14,7 +16,7 @@ export interface UserSession {
 
 interface SessionStore extends UserSession {
   setNickname: (nickname: string) => void;
-  setConsent: (consentFace: boolean, consentData: boolean) => void;
+  setConsent: (consentFace: boolean, consentData: boolean, consentStats: boolean) => void;
   setSelfieResult: (previewUrl: string, foundPhotos: MediaMatch[]) => void;
   confirmPhotos: (photos: MediaMatch[]) => void;
   setUploadedPhotos: (photos: MediaItem[]) => void;
@@ -25,6 +27,8 @@ const initialState: UserSession = {
   nickname: "",
   consentFace: false,
   consentData: false,
+  consentStats: false,
+  visitId: "",
   selfiePreviewUrl: null,
   foundPhotos: [],
   matchedPhotos: [],
@@ -36,7 +40,8 @@ export const useSessionStore = create<SessionStore>()(
     (set) => ({
       ...initialState,
       setNickname: (nickname) => set({ nickname }),
-      setConsent: (consentFace, consentData) => set({ consentFace, consentData }),
+      setConsent: (consentFace, consentData, consentStats) =>
+        set({ consentFace, consentData, consentStats, visitId: crypto.randomUUID() }),
       setSelfieResult: (selfiePreviewUrl, foundPhotos) =>
         set({ selfiePreviewUrl, foundPhotos, matchedPhotos: [] }),
       confirmPhotos: (matchedPhotos) => set({ matchedPhotos }),
@@ -47,10 +52,12 @@ export const useSessionStore = create<SessionStore>()(
       name: "crowdr-session",
       storage: createJSONStorage(() => sessionStorage),
       // Selfie-ul și pozele proprii nu se salvează: URL-urile blob: nu mai merg după reîncărcare.
-      partialize: ({ nickname, consentFace, consentData, foundPhotos, matchedPhotos }) => ({
+      partialize: ({ nickname, consentFace, consentData, consentStats, visitId, foundPhotos, matchedPhotos }) => ({
         nickname,
         consentFace,
         consentData,
+        consentStats,
+        visitId,
         foundPhotos,
         matchedPhotos,
       }),

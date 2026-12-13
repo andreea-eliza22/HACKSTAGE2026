@@ -5,6 +5,7 @@ import { useState } from "react";
 import { DotSymbol } from "@/components/scena/DotSymbol";
 import type { SymbolName } from "@/components/scena/symbols";
 import { StepScreen } from "@/components/StepScreen";
+import { logEvent } from "@/lib/events";
 import { useSessionStore } from "@/lib/session";
 
 type CardProps = {
@@ -44,14 +45,16 @@ function ConsentCard({ symbol, title, text, checked, onChange }: CardProps) {
 
 export default function ConsentPage() {
   const router = useRouter();
-  const { consentFace, consentData, setConsent } = useSessionStore();
+  const { consentFace, consentData, consentStats, setConsent } = useSessionStore();
   const [face, setFace] = useState(consentFace);
   const [data, setData] = useState(consentData);
+  const [stats, setStats] = useState(consentStats);
 
   const canContinue = face && data;
 
   const handleNext = () => {
-    setConsent(face, data);
+    setConsent(face, data, stats);
+    logEvent("consent");
     router.push("/start/selfie");
   };
 
@@ -86,6 +89,13 @@ export default function ConsentPage() {
           text="Sunt de acord ca pozele pe care le încarc, traseul și statisticile mele să fie folosite pentru Wrapped. Statisticile, fără nume și fără poze, ajung și la Microsoft Azure, unde un AI alege textele."
           checked={data}
           onChange={setData}
+        />
+        <ConsentCard
+          symbol="star"
+          title="Pentru organizatori (opțional)"
+          text="Sunt de acord ca organizatorii să primească statisticile mele, fără nume și fără poze. Ei văd doar cifre adunate de la toți."
+          checked={stats}
+          onChange={setStats}
         />
       </div>
     </StepScreen>
