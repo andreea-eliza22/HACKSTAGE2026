@@ -1,6 +1,6 @@
 // Așază pozele întregi, nedecupate. Formatul (lățime / înălțime) se află abia după ce se încarcă poza.
 import { useEffect, useState } from "react";
-import { continueRender, delayRender } from "remotion";
+import { useDelayRender } from "remotion";
 import { small } from "./components/Photo";
 
 const DEFAULT_RATIO = 3 / 2; // până se încarcă poza, sau dacă nu se încarcă
@@ -18,6 +18,7 @@ function load(url: string): Promise<number | null> {
 /** Formatul fiecărei poze. Cerut de la începutul video-ului, e gata când apare slide-ul. */
 export function useRatios(srcs: string[]): number[] {
   const [, refresh] = useState(0);
+  const { delayRender, continueRender } = useDelayRender();
   const key = srcs.join("\n");
 
   useEffect(() => {
@@ -33,7 +34,7 @@ export function useRatios(srcs: string[]): number[] {
     return () => {
       cancelled = true;
     };
-  }, [key]);
+  }, [key, delayRender, continueRender]);
 
   return srcs.map((src) => known.get(src) ?? DEFAULT_RATIO);
 }

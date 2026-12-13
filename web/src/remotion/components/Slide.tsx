@@ -1,5 +1,5 @@
 // Piesele din care e făcut fiecare slide. Fundalul din puncte stă în Wrapped.tsx, pe tot video-ul.
-import type { CSSProperties, ReactNode } from "react";
+import { createContext, useContext, type CSSProperties, type ReactNode } from "react";
 import { AbsoluteFill, interpolate, OffthreadVideo, useCurrentFrame, useVideoConfig } from "remotion";
 import type { MediaItem, WrappedStats } from "@/types/wrapped";
 import { body } from "../fonts";
@@ -104,15 +104,22 @@ function FramedPhoto({ src }: { src: string }) {
   );
 }
 
+/** Cu ce se redau clipurile la descărcare, unde OffthreadVideo nu merge. Vezi lib/exportVideo.tsx. */
+export const ExportClip = createContext<((src: string, start: number) => ReactNode) | null>(null);
+
 function Clip({ item }: { item: MediaItem }) {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
+  const renderForExport = useContext(ExportClip);
+  const start = Math.round((item.startSec ?? 0) * fps);
   const zoom = interpolate(frame, [0, durationInFrames], [1, 1.08]);
   const mask = "linear-gradient(to bottom, transparent 0%, #000 26%, #000 80%, transparent 100%)";
   return (
     <div style={{ position: "absolute", inset: "640px 0 0", overflow: "hidden", maskImage: mask, WebkitMaskImage: mask }}>
       <div style={{ width: "100%", height: "100%", transform: `scale(${zoom})` }}>
-        <OffthreadVideo src={item.src} startFrom={Math.round((item.startSec ?? 0) * fps)} muted style={FULL} />
+        {renderForExport?.(item.src, start) ?? (
+          <OffthreadVideo src={item.src} startFrom={start} muted style={FULL} />
+        )}
       </div>
     </div>
   );
