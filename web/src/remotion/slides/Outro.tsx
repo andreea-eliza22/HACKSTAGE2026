@@ -1,61 +1,32 @@
-import { AbsoluteFill, Img, spring, useCurrentFrame, useVideoConfig } from "remotion";
+// Proprietar: P3.
+import { cu } from "@/lib/fallbackTexts";
 import type { WrappedData } from "@/types/wrapped";
-import { body, display } from "../fonts";
+import { BigText, fit } from "../components/BigText";
+import { Note, Slide } from "../components/Slide";
+import { INK } from "../theme";
 
-export function Outro({ user, stats, texts, media }: WrappedData) {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const enter = spring({ frame: frame - 6, fps, config: { damping: 14 } });
-
-  const allPhotos = [...media.archive, ...media.personal]
-    .filter((m) => m.kind === "photo")
-    .slice(0, 6);
+export function Outro({ user, stats, texts }: WrappedData) {
+  const summary = [
+    stats.archiveMatches > 0 && cu(stats.archiveMatches, "apariție în arhivă", "apariții în arhivă"),
+    stats.setsAttended.length > 0 && cu(stats.setsAttended.length, "concert", "concerte"),
+    stats.groupPhotos > 0 && cu(stats.groupPhotos, "poză de grup", "poze de grup"),
+    texts.persona.artist && `Artistul tău: ${texts.persona.artist}`,
+  ].filter((line): line is string => !!line);
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#0B0A12" }}>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(2, 1fr)",
-          gridTemplateRows: "repeat(3, 1fr)",
-          width: "100%",
-          height: "100%",
-          opacity: 0.28,
-        }}
-      >
-        {allPhotos.map((p, i) => (
-          <Img key={i} src={p.src} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+    <Slide>
+      <BigText text="Ăsta a fost Wrapped-ul tău," size={120} />
+      <BigText text={user.nickname} size={fit(user.nickname, 280)} delay={20} color={INK.green} />
+      <div style={{ marginTop: 40 }}>
+        {summary.map((line, i) => (
+          <Note key={line} delay={34 + i * 7} size={56} style={{ marginTop: 16 }}>
+            {line}
+          </Note>
         ))}
       </div>
-
-      <AbsoluteFill
-        style={{
-          justifyContent: "space-between",
-          padding: 80,
-          color: "#F5F1EA",
-          opacity: enter,
-        }}
-      >
-        <div style={{ fontFamily: display, fontWeight: 800, fontSize: 64, letterSpacing: 4, color: "#FF5A36" }}>
-          CROWDR
-        </div>
-
-        <div>
-          <div style={{ fontFamily: display, fontWeight: 800, fontSize: 108, lineHeight: 1 }}>
-            {stats.festivalName} × {user.nickname}
-          </div>
-          <div style={{ fontFamily: body, fontSize: 44, marginTop: 40, lineHeight: 1.5 }}>
-            <div>• {stats.archiveMatches} apariții în arhivă</div>
-            <div>• {stats.setsAttended.length} momente prinse</div>
-            <div>• {stats.groupPhotos} poze de grup</div>
-            <div>• Artistul tău: {texts.persona.artist}</div>
-          </div>
-        </div>
-
-        <div style={{ fontFamily: body, fontSize: 32, opacity: 0.7 }}>
-          {stats.simulated ? "Date de locație simulate · " : ""}Made with AI
-        </div>
-      </AbsoluteFill>
-    </AbsoluteFill>
+      <Note delay={64} size={34} style={{ marginTop: 70 }}>
+        {stats.simulated ? "Date de locație simulate · " : ""}CROWDR · Made with AI
+      </Note>
+    </Slide>
   );
 }

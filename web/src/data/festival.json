@@ -1,0 +1,21 @@
+{
+  "id": "hackstage-2026",
+  "name": "HACKSTAGE 2026",
+  "days": ["2026-12-12"],
+  "stages": [
+    { "id": "main", "name": "Main Stage" },
+    { "id": "code", "name": "Zona de cod" },
+    { "id": "food", "name": "Food Court" },
+    { "id": "chill", "name": "Second Stage" },
+    { "id": "bar", "name": "Bar" },
+    { "id": "entrance", "name": "Entrance" }
+  ],
+  "colors": {
+    "night": "#0B0A12",
+    "paper": "#F5F1EA",
+    "ember": "#FF5A36",
+    "dusk": "#FF3D8B",
+    "sodium": "#FFB23F",
+    "ultraviolet": "#6C4BFF"
+  }
+}

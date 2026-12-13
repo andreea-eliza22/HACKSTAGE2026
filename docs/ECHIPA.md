@@ -37,16 +37,16 @@ instalați nimic în plus ca să începeți.
    - `lineup.json`: `[{ id, artist, stage, start, end, genre, songs: [{ title, year }] }]`
    - `zones.geojson`: desenat pe [geojson.io](https://geojson.io), cu `properties: { id, name, kind }`
    - `tracks/demo-*.json`: trasee simulate, `[{ t, lat, lng }]`, un punct la 1–2 minute
-3. `computeStats(session)` din `web/src/lib/stats/index.ts`. Acum întoarce cifre de probă; îl
-   înlocuiești cu calculul real (`zones.ts`, `schedule.ts`, `distance.ts`, cu Turf.js).
+3. `computeStats(session)` din `web/src/lib/stats/index.ts`. Întoarce `WrappedStats`, din
+   contractul comun. Calculul e în `zones.ts` și `schedule.ts`.
 4. Ecranele, care umplu starea din `session.ts`:
 
 | Ecran | Fișier | Ce folosește |
 |---|---|---|
 | Start | `app/page.tsx` | `getArchiveInfo()`, ca să trezească serverul |
 | Acord | `app/start/consent/page.tsx` | două bife separate, nebifate la început |
-| Selfie | `app/start/selfie/page.tsx` | `matchSelfie(file)`; omul poate debifa ce nu e el |
-| Momente | `app/start/artists/page.tsx` | `lineup.json` |
+| Selfie | `app/start/selfie/page.tsx` | `matchSelfie(file)` |
+| Confirmare | `app/start/confirm/page.tsx` | omul bifează pozele în care apare; doar ele ajung în Wrapped |
 | Poze proprii | `app/start/upload/page.tsx` | `classifyMedia(files)`, cel mult 15 fișiere |
 
 **Cum folosești starea și serviciul:**
@@ -54,17 +54,27 @@ instalați nimic în plus ca să începeți.
 ```tsx
 "use client";
 import { ApiError, matchSelfie } from "@/lib/api";
-import { useSession } from "@/lib/session";
+import { useSessionStore } from "@/lib/session";
 
-const update = useSession((s) => s.update);
+const { setSelfieResult } = useSessionStore();
 
 try {
-  update({ matches: await matchSelfie(file) });
+  setSelfieResult(url, await matchSelfie(file)); // ajung în `foundPhotos`; `confirmPhotos` le alege pe cele bune
 } catch (e) {
   // mesajul e deja în română, gata de afișat
   if (e instanceof ApiError) setError(e.message);
 }
 ```
+
+**De unde știm la ce concert a fost omul** (`basis`, calculat în `schedule.ts`):
+
+| Valoare | Când | Ce scrie |
+|---|---|---|
+| `measured` | cel puțin 3 puncte GPS, pe cel puțin 60% din concert | „40 min” |
+| `estimated` | mai puțin de atât | „cam 40 min” |
+| `confirmed` | doar o poză confirmată, făcută în timpul concertului | „confirmat din poze” |
+
+Artistul preferat e cel la care a stat cel mai mult. Nu îl alege omul și nici AI-ul.
 
 Pozele cu `quality` sub aproximativ 0.3 sunt neclare: marchează-le.
 
@@ -75,38 +85,83 @@ Pozele cu `quality` sub aproximativ 0.3 sunt neclare: marchează-le.
 **Folderele tale:** `web/src/remotion/`, `web/app/wrapped/`, `web/src/lib/assemble.ts`,
 `web/src/mocks/wrapped.mock.ts`, `web/app/globals.css`, `render-service/`
 
-**Începe cu:** `npm run studio`. Se deschide Remotion Studio cu un slide de exemplu, pe date de probă.
+**Începe cu:** `npm run studio`. Se deschide Remotion Studio cu toate slide-urile, pe date de probă.
 
-1. Slide-urile, câte un fișier în `web/src/remotion/slides/`. `Intro.tsx` e făcut ca model: zoom lent,
-   casetă cu `spring()`, fonturi. Fiecare slide nou se adaugă în lista `SLIDES` din `Wrapped.tsx`.
+1. Slide-urile, câte un fișier în `web/src/remotion/slides/`. Fiecare slide nou se adaugă în lista
+   `SLIDES` din `Wrapped.tsx`. Culorile sunt în `theme.ts`.
 
-| # | Fișier | `texts.captions[...]` | Culoare | Durată |
-|---|---|---|---|---|
-| 1 | `Intro.tsx` | `intro` | jar `#FF5A36` | 3 s |
-| 2 | `Found.tsx` | `found` | sodiu `#FFB23F` | 4 s |
-| 3 | `MainStage.tsx` | `mainStage` | amurg `#FF3D8B` | 4 s |
-| 4 | `FoodCourt.tsx` | `foodCourt` | sodiu `#FFB23F` | 3,5 s |
-| 5 | `Moments.tsx` | `moments` | ultraviolet `#6C4BFF` | 4 s |
-| 6 | `Friends.tsx` | `friends` | jar `#FF5A36` | 3,5 s |
-| 7 | `Persona.tsx` | `persona`, plus `texts.persona` | ultraviolet `#6C4BFF` | 4 s |
-| 8 | `Outro.tsx` | `outro` | noapte `#0B0A12` | 4 s |
+| # | Fișier | Ce arată | Apare dacă |
+|---|---|---|---|
+| 1 | `Intro.tsx` | numele omului | mereu |
+| 2 | `Found.tsx` | în câte poze a fost găsit | a confirmat cel puțin o poză |
+| 3 | `MainStage.tsx` | timpul la scenă | a stat la o scenă |
+| 4 | `Persona.tsx` | artistul #1 și genul | știm la ce concert a fost |
+| 5 | `Moments.tsx` | concertele prinse | știm la ce concert a fost |
+| 6 | `Friends.tsx` | pozele de grup | are poze de grup |
+| 7 | `FoodCourt.tsx` | timpul la mâncare | a stat la mâncare |
+| 8 | `Soundtrack.tsx` | o piesă a artistului #1 | știm la ce concert a fost |
+| 9 | `Outro.tsx` | totalul | mereu |
 
-2. Piesele refolosite, în `components/`: `MediaBackground`, `BigNumber`, `CaptionBox`, `Grain`.
-   La clipuri, `startSec` și `endSec` spun unde apare omul; în Remotion le înmulțești cu 30 (fps).
-3. Pagina `/wrapped` cu date reale: `computeStats(session)` → `generateTexts(stats)` →
-   `assemble(session, stats, texts)` → Player. Toate trei există deja și merg cu date de probă.
-4. Un slide fără poze potrivite primește un fundal de culoare, nu dispare. Excepție: slide-ul 2
-   dispare dacă omul nu a făcut selfie.
-5. Pe slide-urile cu zone: „date simulate”. Pe ultimul: „made with AI” (cerut de regulament, Art. 9.2).
+2. Piesele refolosite, în `components/`: `Slide`, `Note`, `Source`, `Media`, `BigText`, `Photo`.
+3. Pagina `/wrapped`: `computeStats(session, track)` → `generateTexts(stats)` →
+   `assemble(session, stats, texts)` → Player. Fără sesiune, arată datele de probă („Alex”).
+4. Un slide fără date nu apare. Nu scriem niciodată „0 minute” și nu inventăm cifre.
+5. Pe slide-urile cu zone, `Source` scrie de unde sunt datele: simulate sau din locația omului. Pe ultimul: „made with AI” (cerut de regulament, Art. 9.2).
 
 ---
 
 ## P1 – Serviciul AI
 
 **Folderele tale:** `ai-service/`, `web/src/lib/api.ts`, `web/src/lib/fallbackTexts.ts`,
-`web/src/mocks/api.mock.ts`
+`web/src/mocks/api.mock.ts`, `web/app/live/`, `web/src/lib/track.ts`
 
 `/match`, `/classify`, `/texts`, indexarea arhivei, publicarea serviciului, calibrarea pragului.
+
+Textele amuzante sunt în `web/src/lib/textTemplates.ts`, grupate pe situații. Oricine le poate
+schimba; regulile sunt la începutul fișierului.
+
+---
+
+## E aplicație de telefon
+
+Site-ul se instalează pe telefon (PWA): iconiță pe ecranul principal și ecran complet. Același cod
+merge pe Android și iPhone, fără magazin de aplicații. Setările sunt în `web/app/manifest.ts`,
+butonul de instalare în `web/src/components/InstallBar.tsx`.
+
+Când faceți ecrane noi, țineți cont că în aplicație nu există bara browserului:
+
+- Fiecare ecran are propriul buton „Înapoi”; pe iPhone nu există altul.
+- Pentru înălțimea întregului ecran folosiți `var(--app-height)`, nu `100vh`: altfel conținutul
+  intră sub cameră sau sub bara de jos.
+- Câmpurile de text au cel puțin 16 px, altfel iPhone-ul mărește pagina când scrii.
+- Selfie-ul deschide direct camera din față cu
+  `<input type="file" accept="image/*" capture="user" />`.
+
+Instalarea merge doar pe adresa publică, cu `https`, nu de pe `localhost` pe telefon.
+
+---
+
+## Traseul real, în pavilion
+
+Ecranul `/live` înregistrează un traseu adevărat prin Halo Events Center (halele D1 și D2, Romexpo).
+GPS-ul poate greși mult în interior, deci nu ne bazăm doar pe el: omul apasă pe locul în care a ajuns,
+iar GPS-ul desenează traseul.
+
+- Harta e un desen, `web/app/live/event-map.webp`; `venue.ts` leagă pixelii ei de coordonatele GPS.
+  Dacă schimbați desenul, trebuie refăcute și numerele de acolo. Nordul e în sus.
+- Cine e în zona Entrance apare pe hartă în mijlocul porții, pentru că acolo GPS-ul greșește cu 9 m.
+- Butoanele vin din `zones.geojson`: Main Stage, Bar, Entrance, Food Court și Second Stage, exact ca
+  pe hartă. Zonele ies 10 m din clădire, ca eroarea GPS de lângă perete să nu scoată omul din zonă.
+- Second Stage are id-ul `chill`, ca în `lineup.json` și `archive/metadata.json`. Numele se pot
+  schimba oricând, id-urile nu.
+- `computeStats` ia locurile pe care a apăsat omul. Dacă nu a apăsat niciunul, află singur zonele din
+  GPS. Fără niciun traseu înregistrat, folosește `demo-1.json` și scrie „Date de locație simulate”.
+- Cu un traseu înregistrat, `simulated` devine `false`. Fără el, rămâne traseul de probă.
+- Orele din `lineup.json` trebuie să fie cele la care ne plimbăm, altfel nu se potrivește niciun
+  artist. Dacă se mută programul, se mută la fel și `takenAt` din `archive/metadata.json`.
+
+Traseul rămâne pe telefon. Fișierele exportate nu se pun pe Git: repo-ul e public, iar ele arată unde
+a fost cineva și când.
 
 ---
 

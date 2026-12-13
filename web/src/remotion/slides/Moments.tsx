@@ -1,52 +1,43 @@
-import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import type { WrappedData } from "@/types/wrapped";
-import { body, display } from "../fonts";
+// Proprietar: P3.
+import { cu } from "@/lib/fallbackTexts";
+import type { AttendedSet, WrappedData } from "@/types/wrapped";
+import { BigText, fitLine } from "../components/BigText";
+import { Media, Note, Slide } from "../components/Slide";
+import { INK } from "../theme";
 
-export function Moments({ stats, texts, media, favorites }: WrappedData) {
-  const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
-  const zoom = interpolate(frame, [0, durationInFrames], [1, 1.12]);
-  const enter = spring({ frame: frame - 8, fps, config: { damping: 12 } });
+/** Cât a stat, sau de unde știm că a fost. */
+function howLong({ minutes, basis }: AttendedSet): string {
+  if (basis === "confirmed") return "confirmat din poze";
+  return basis === "measured" ? `${minutes} min` : `cam ${minutes} min`;
+}
 
-  const photo =
+export function Moments({ stats, texts, media }: WrappedData) {
+  // Altă imagine decât la MainStage, dacă avem de unde alege.
+  const clips = media.archive.filter((m) => m.kind === "video");
+  const photos = media.archive.filter((m) => m.kind === "photo");
+  const item =
     media.personal.find((m) => m.category === "stage" && m.kind === "photo") ??
-    media.archive.find((m) => m.kind === "photo");
-  const topMoments = (favorites.length > 0 ? favorites : stats.setsAttended.map((s) => s.artist)).slice(0, 3);
+    clips[1] ??
+    (clips.length > 0 ? photos[0] : photos[1]) ??
+    clips[0] ??
+    photos[0];
+
+  const count = cu(stats.setsAttended.length, "concert", "concerte");
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#140E29" }}>
-      {photo && (
-        <Img
-          src={photo.src}
-          style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${zoom})` }}
-        />
-      )}
-
-      <AbsoluteFill style={{ justifyContent: "flex-end", padding: 72 }}>
-        <div
-          style={{
-            background: "#6C4BFF",
-            color: "#F5F1EA",
-            padding: "52px 56px",
-            opacity: Math.min(1, enter * 2),
-            transform: `translateY(${(1 - enter) * 350}px)`,
-          }}
-        >
-          <div style={{ fontFamily: display, fontWeight: 800, fontSize: 118, lineHeight: 0.95 }}>
-            Ai prins {stats.setsAttended.length} momente
-          </div>
-          {topMoments.length > 0 && (
-            <div style={{ fontFamily: body, fontWeight: 700, fontSize: 42, marginTop: 28 }}>
-              {topMoments.join(" · ")}
-            </div>
-          )}
-          {texts.captions.moments && (
-            <div style={{ fontFamily: body, fontWeight: 400, fontSize: 40, marginTop: 20, opacity: 0.9 }}>
-              {texts.captions.moments}
-            </div>
-          )}
-        </div>
-      </AbsoluteFill>
-    </AbsoluteFill>
+    <Slide align="top" behind={<Media item={item} />}>
+      <BigText text="Ai prins" size={120} />
+      <BigText text={count} size={fitLine(count, 240)} delay={8} color={INK.green} />
+      <div style={{ marginTop: 14 }}>
+        {stats.setsAttended.slice(0, 3).map((set, i) => (
+          <Note key={set.artist} delay={24 + i * 6} size={52} style={{ marginTop: 8 }}>
+            {set.artist}, <span style={{ color: INK.pink }}>{howLong(set)}</span>
+          </Note>
+        ))}
+      </div>
+      <Note delay={46} size={44} style={{ marginTop: 26 }}>
+        {texts.captions.moments}
+      </Note>
+    </Slide>
   );
 }

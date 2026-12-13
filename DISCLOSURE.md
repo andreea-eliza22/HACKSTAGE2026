@@ -7,15 +7,19 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2. Fiecare completează partea lui 
 | Unealtă | La ce |
 |---|---|
 | Claude Code (Anthropic) | scrierea codului, vezi mai jos |
-| Claude Haiku 5.5 prin Anthropic API | în aplicație: textele amuzante și tema pozelor fără oameni |
+| YuNet și SFace, rulate pe serverul nostru | în aplicație: găsirea omului în arhivă după selfie |
+| gpt-4.1-mini, prin Azure OpenAI | în aplicație: alege, dintre șabloanele noastre, textele care se leagă cel mai bine pentru om. Primește doar statistici, fără nume și fără poze |
 
 ## Ce a fost generat sau asistat de AI
 
 | Parte | Cum |
 |---|---|
 | Ideea și planul tehnic | _de completat_ |
+| Planul actualizat (confirmarea pozelor, artistul calculat din timp, Soundtrack) | document al echipei; implementat cu Claude Code |
 | Scheletul proiectului, datele și imaginile de probă, documentația | generate cu Claude Code, după planul echipei |
-| `ai-service/`, `web/src/lib/api.ts` (P1) | generate cu Claude Code, după planul echipei |
+| `ai-service/`, `web/src/lib/api.ts`, instalarea pe telefon și înregistrarea traseului (P1) | generate cu Claude Code, după planul echipei |
+| Textele din Wrapped (`web/src/lib/textTemplates.ts`) | șabloane scrise cu Claude Code; dintre cele adevărate pentru om alege gpt-4.1-mini, iar dacă nu răspunde, aplicația |
+| Aspectul aplicației, ecranul de confirmare a pozelor, calculul artistului preferat și slide-ul Soundtrack | generate cu Claude Code, după alegerile echipei |
 | Date, statistici, onboarding (P2) | _de completat_ |
 | Slide-urile și integrarea (P3) | _de completat_ |
 
@@ -30,12 +34,14 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2. Fiecare completează partea lui 
 | NumPy, Uvicorn | BSD-3-Clause |
 | YuNet, detectarea fețelor (`opencv_zoo`) | MIT |
 | SFace, recunoașterea fețelor (`opencv_zoo`) | Apache-2.0 |
-| Fonturile Bricolage Grotesque și Inter | OFL |
+| Fonturile Anton și Geist | OFL |
 
 ## Date
 
 | Ce | De unde |
 |---|---|
 | Arhiva de poze și clipuri | _de completat de P2: cine a făcut-o și cine apare în ea, cu acordul fiecăruia_ |
-| Traseele GPS | simulate; aplicația le etichetează „date simulate” |
+| Traseele GPS | `tracks/demo-*.json` sunt simulate și etichetate „date simulate”; cele de la `/live` sunt înregistrate de echipă la eveniment |
+| Desenul hărții (`event-map.webp`) | _de completat de P1: cu ce a fost făcut_ |
+| Coordonatele hărții și ale zonelor | așezate după conturul clădirii din OpenStreetMap, © OpenStreetMap contributors, ODbL |
 | Muzica | _de completat de P3: piesa, autorul, licența_ |

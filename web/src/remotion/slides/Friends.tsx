@@ -1,47 +1,56 @@
-import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+// Proprietar: P3.
+import { spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { cu } from "@/lib/fallbackTexts";
 import type { WrappedData } from "@/types/wrapped";
-import { body, display } from "../fonts";
+import { BigText } from "../components/BigText";
+import { Photo } from "../components/Photo";
+import { Note, Slide } from "../components/Slide";
+import { contain, useRatios } from "../layout";
+import { INK } from "../theme";
+
+const AREA = { left: 110, top: 890, width: 860, height: 760 };
+const FRAME = 14; // rama albă
+const TILT = [-5, 6, -1]; // ultima poză stă deasupra, aproape dreaptă
 
 export function Friends({ stats, texts, media }: WrappedData) {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
-  const zoom = interpolate(frame, [0, durationInFrames], [1, 1.12]);
-  const enter = spring({ frame: frame - 8, fps, config: { damping: 12 } });
-
-  const photo =
-    media.personal.find((m) => m.category === "friends" && m.kind === "photo") ??
-    media.personal.find((m) => m.kind === "photo") ??
-    media.archive.find((m) => m.kind === "photo");
+  const { fps } = useVideoConfig();
+  const photos = media.personal.filter((m) => m.category === "friends" && m.kind === "photo").slice(0, 3);
+  const ratios = useRatios(photos.map((m) => m.src));
+  const tilts = TILT.slice(-photos.length);
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#24100B" }}>
-      {photo && (
-        <Img
-          src={photo.src}
-          style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${zoom})` }}
-        />
-      )}
-
-      <AbsoluteFill style={{ justifyContent: "flex-end", padding: 72 }}>
-        <div
-          style={{
-            background: "#FF5A36",
-            color: "#0B0A12",
-            padding: "52px 56px",
-            opacity: Math.min(1, enter * 2),
-            transform: `translateY(${(1 - enter) * 350}px)`,
-          }}
-        >
-          <div style={{ fontFamily: display, fontWeight: 800, fontSize: 118, lineHeight: 0.95 }}>
-            {stats.groupPhotos} poze de grup
-          </div>
-          {texts.captions.friends && (
-            <div style={{ fontFamily: body, fontWeight: 500, fontSize: 44, marginTop: 28 }}>
-              {texts.captions.friends}
-            </div>
-          )}
-        </div>
-      </AbsoluteFill>
-    </AbsoluteFill>
+    <Slide
+      align="top"
+      behind={
+        photos.map((photo, i) => {
+            const pop = spring({ frame: frame - 18 - i * 8, fps, config: { damping: 13 } });
+            const { left, top, width, height } = contain(ratios[i], AREA);
+            return (
+              <div
+                key={photo.id}
+                style={{
+                  position: "absolute",
+                  left: left - FRAME,
+                  top: top - FRAME,
+                  width: width + 2 * FRAME,
+                  height: height + 2 * FRAME,
+                  padding: FRAME,
+                  boxSizing: "border-box",
+                  borderRadius: 40,
+                  background: INK.paper,
+                  transform: `translateY(${(1 - pop) * 1100}px) rotate(${tilts[i] * pop}deg)`,
+                }}
+              >
+                <Photo src={photo.src} style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 26 }} />
+              </div>
+            );
+        })
+      }
+    >
+      <BigText text={cu(stats.groupPhotos, "poză", "poze")} size={230} color={INK.pink} />
+      <BigText text="de grup" size={130} delay={10} />
+      <Note style={{ marginTop: 14 }}>{texts.captions.friends}</Note>
+    </Slide>
   );
 }

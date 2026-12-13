@@ -32,6 +32,11 @@ class Set(BaseModel):
     artist: Name
     stage: Name
     minutes: Minutes
+    basis: Literal["measured", "estimated", "confirmed"]
+
+
+class Favorite(Set):
+    song: Name
 
 
 class Stats(BaseModel):
@@ -41,9 +46,8 @@ class Stats(BaseModel):
     daysAttended: Annotated[int, Field(ge=0, le=30)]
     zones: Annotated[list[Zone], Field(max_length=30)]
     setsAttended: Annotated[list[Set], Field(max_length=100)]
-    favoriteArtistMinutes: Minutes
-    topGenre: Name
-    kmWalked: Annotated[float, Field(ge=0, le=1000)] | None = None
+    favoriteArtist: Favorite | None = None
+    topGenre: Name | None = None
     groupPhotos: Annotated[int, Field(ge=0, le=10_000)]
     archiveMatches: Annotated[int, Field(ge=0, le=10_000)]
     simulated: bool
@@ -55,15 +59,15 @@ class Captions(BaseModel):
     intro: str
     found: str
     mainStage: str
-    foodCourt: str
+    persona: str
     moments: str
     friends: str
-    persona: str
+    foodCourt: str
+    soundtrack: str
     outro: str
 
 
 class Answer(BaseModel):
-    persona_artist: str
     persona_reason: str
     captions: Captions
 
@@ -82,17 +86,21 @@ Slide-urile:
 - intro: deschide filmul
 - found: fotografii l-au prins de archiveMatches ori (dacă e 0, nu l-a prins nimeni)
 - mainStage: timpul la scena principală
-- foodCourt: timpul la mâncare
-- moments: momentele din program la care a fost
-- friends: pozele de grup
 - persona: însoțește genul lui preferat
+- moments: concertele din program la care a fost
+- friends: pozele de grup
+- foodCourt: timpul la mâncare
+- soundtrack: piesa favoriteArtist.song, ca amintire de la festival
 - outro: rămas-bun până la ediția următoare
 
 Cifra mare e deja scrisă pe slide, deci fraza ta o comentează, nu o repetă. Dacă folosești totuși un \
 număr, îl iei exact din statistici și îl scrii cu cifre; nu aduni, nu estimezi și nu inventezi.
 
-persona_artist: „Dacă ai fi un artist, ai fi…”. Alegi un nume din lista de artiști, copiat exact.
-persona_reason: de ce, într-o frază care leagă alegerea de statisticile lui.
+basis spune cât de sigure sunt minutele: measured = exacte, estimated = scrii „cam” înaintea lor, \
+confirmed = știm doar că a fost acolo, deci nu scrii cât a stat.
+
+persona_reason: de ce favoriteArtist e „Artistul tău #1”, într-o frază legată de statisticile lui. \
+Artistul e deja ales din timpul petrecut la scenă.
 
 Fiecare text din captions are cel mult {MAX_CAPTION} de caractere, persona_reason cel mult \
 {MAX_REASON}. Fără emoji, hashtaguri sau ghilimele."""
@@ -117,10 +125,7 @@ def allowed_numbers(stats: Stats) -> set[float]:
         len(stats.setsAttended),
         len(stats.zones),
     }
-    if stats.kmWalked is not None:
-        allowed |= {round(stats.kmWalked, 1), round(stats.kmWalked)}
     for minutes in (
-        stats.favoriteArtistMinutes,
         *(z.minutes for z in stats.zones),
         *(s.minutes for s in stats.setsAttended),
     ):
@@ -129,7 +134,8 @@ def allowed_numbers(stats: Stats) -> set[float]:
     # Cifre care fac parte din nume, de exemplu „Scena 2”
     for name in (
         stats.festivalName,
-        stats.topGenre,
+        stats.topGenre or "",
+        stats.favoriteArtist.song if stats.favoriteArtist else "",
         *(z.name for z in stats.zones),
         *(s.artist for s in stats.setsAttended),
     ):
@@ -157,18 +163,15 @@ def validate(answer: Answer, stats: Stats) -> dict:
 
     persona = None
     reason = answer.persona_reason.strip()
-    artist = answer.persona_artist.strip().casefold()
-    name = next((s.artist for s in stats.setsAttended if s.artist.casefold() == artist), None)
-    if name and ok(reason, MAX_REASON):
-        persona = {"artist": name, "reason": reason}
+    if stats.favoriteArtist and ok(reason, MAX_REASON):
+        persona = {"artist": stats.favoriteArtist.artist, "reason": reason}
     else:
-        log.info("Personalitate respinsă: %r / %r", answer.persona_artist, reason)
+        log.info("Motivul artistului preferat, respins: %r", reason)
     return {"persona": persona, "captions": captions}
 
 
 def write(stats: Stats) -> dict:
     data = stats.model_dump(exclude={"simulated"}, exclude_none=True)
-    data["artiști"] = [s.artist for s in stats.setsAttended]
     answer = claude.ask(
         Answer,
         system=SYSTEM,

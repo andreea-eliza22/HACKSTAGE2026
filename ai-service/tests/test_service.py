@@ -20,10 +20,18 @@ STATS = {
         {"zoneId": "main", "name": "Main Stage", "kind": "stage", "minutes": 160},
         {"zoneId": "food", "name": "Food Court", "kind": "food", "minutes": 47},
     ],
-    "setsAttended": [{"artist": "Pizza Break", "stage": "food", "minutes": 47}],
-    "favoriteArtistMinutes": 47,
+    "setsAttended": [
+        {"artist": "Pizza Break", "stage": "food", "minutes": 47, "basis": "measured"}
+    ],
+    "favoriteArtist": {
+        "artist": "Pizza Break",
+        "stage": "food",
+        "minutes": 47,
+        "basis": "measured",
+        "song": "Felia 9",
+    },
     "topGenre": "tech house",
-    "kmWalked": 3.4,
+    "coveragePct": 100,
     "groupPhotos": 1,
     "archiveMatches": 9,
     "simulated": True,
@@ -43,7 +51,7 @@ def face(width: float, score: float = 0.9) -> np.ndarray:
         "160 de minute la Main Stage",
         "2 ore și 40 de minute",
         "Aproape 2,7 ore în picioare",
-        "Ai mers 3,4 km pentru o pizza",
+        "Pune Felia 9 și ești iar acolo",
         "Fără nicio cifră",
         "Tu și încă unul la coadă",
     ],
@@ -63,7 +71,6 @@ def answer(**changes) -> texts.Answer:
     captions = dict.fromkeys(texts.Captions.model_fields, "Text bun.")
     return texts.Answer(
         **{
-            "persona_artist": "pizza break",
             "persona_reason": "Ai stat 47 de minute.",
             "captions": captions | changes.pop("captions", {}),
         }
@@ -79,9 +86,9 @@ def test_bad_caption_is_dropped_and_the_rest_kept():
     assert result["persona"] == {"artist": "Pizza Break", "reason": "Ai stat 47 de minute."}
 
 
-def test_persona_outside_the_lineup_is_dropped():
-    result = texts.validate(answer(persona_artist="Alt Artist"), texts.Stats(**STATS))
-    assert result["persona"] is None
+def test_no_persona_without_a_concert():
+    stats = texts.Stats(**(STATS | {"setsAttended": [], "favoriteArtist": None}))
+    assert texts.validate(answer(), stats)["persona"] is None
 
 
 def test_slide_ids_match_the_site():
@@ -179,6 +186,17 @@ def client(monkeypatch):
 def test_errors_carry_the_codes_the_site_expects(client):
     bad = client.post("/match", files={"file": b"nu e poza"})
     assert (bad.status_code, bad.json()["detail"]["code"]) == (422, "bad_image")
+
+
+def test_uncertain_matches_are_marked(client):
+    client.app.state.engine = FakeEngine([face(50)])
+    vectors = np.zeros((3, 128), np.float32)
+    vectors[:, 0] = [0.9, 0.4, 0.2]
+    media = {name: {"id": name, "kind": "photo", "url": name} for name in "abc"}
+    client.app.state.index = FaceIndex(vectors, [{"media": name} for name in "abc"], media)
+    jpeg = cv2.imencode(".jpg", np.zeros((10, 10, 3), np.uint8))[1].tobytes()
+    matches = client.post("/match", files={"file": jpeg}).json()["matches"]
+    assert [(m["id"], m["sure"]) for m in matches] == [("a", True), ("b", False)]
 
 
 def test_classify_answers_for_every_photo(client):

@@ -3,16 +3,17 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Player } from "@remotion/player";
+import { DotField } from "@/components/scena/DotField";
 import type { WrappedData } from "@/types/wrapped";
 import { mockWrapped } from "@/mocks/wrapped.mock";
-import { useSession } from "@/lib/session";
+import { useSessionStore } from "@/lib/session";
 import { computeStats } from "@/lib/stats";
 import { generateTexts } from "@/lib/api";
 import { assemble } from "@/lib/assemble";
+import { useTrack } from "@/lib/track";
 import { FPS, getDuration, HEIGHT, WIDTH, Wrapped } from "@/remotion/Wrapped";
 
 export function WrappedPlayer() {
-  const session = useSession();
   const [data, setData] = useState<WrappedData | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -20,6 +21,7 @@ export function WrappedPlayer() {
     let cancelled = false;
 
     async function load() {
+      const session = useSessionStore.getState();
       // Dacă nu există sesiune (ai intrat direct pe /wrapped), folosim datele de probă
       if (!session.nickname) {
         setData(mockWrapped);
@@ -27,7 +29,7 @@ export function WrappedPlayer() {
       }
 
       // Altfel, construim Wrapped-ul real al utilizatorului
-      const stats = computeStats(session);
+      const stats = computeStats(session, useTrack.getState());
       const texts = await generateTexts(stats);
       if (!cancelled) {
         setData(assemble(session, stats, texts));
@@ -38,7 +40,7 @@ export function WrappedPlayer() {
     return () => {
       cancelled = true;
     };
-  }, [session]);
+  }, []);
 
   async function handleShare() {
     if (!data) return;
@@ -46,7 +48,7 @@ export function WrappedPlayer() {
     const shareData = {
       title: `${data.stats.festivalName}-ul lui ${data.user.nickname}`,
       text: `Uite Wrapped-ul meu de la ${data.stats.festivalName} pe CROWDR!`,
-      url: window.location.href,
+      url: window.location.origin,
     };
 
     if (navigator.share) {
@@ -58,53 +60,57 @@ export function WrappedPlayer() {
       }
     }
 
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(window.location.origin);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
 
-  // Ecran de încărcare cât timp AI-ul generează textele
+  // Cât timp se scriu textele: trei puncte care sar.
   if (!data) {
     return (
-      <div className="flex flex-col items-center gap-3 p-8 text-center">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#FF5A36] border-t-transparent" />
-        <p className="font-display text-xl font-bold text-[#F5F1EA]">
-          Îți pregătim Wrapped-ul...
+      <main className="relative isolate flex flex-1 flex-col items-center justify-center gap-8 px-6 text-center">
+        <DotField />
+        <div aria-hidden className="flex gap-4">
+          {["bg-verde", "bg-roz", "bg-magenta"].map((color, i) => (
+            <span
+              key={color}
+              className={`size-6 rounded-full ${color}`}
+              style={{ animation: `hop 1.2s ease-in-out ${i * 0.14}s infinite` }}
+            />
+          ))}
+        </div>
+        <p role="status" className="font-display text-[2.3rem] leading-tight uppercase">
+          Îți pregătim Wrapped-ul
         </p>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="flex flex-col items-center gap-4 p-4">
-      <Player
-        component={Wrapped}
-        inputProps={data}
-        durationInFrames={getDuration(data)}
-        fps={FPS}
-        compositionWidth={WIDTH}
-        compositionHeight={HEIGHT}
-        style={{ width: "min(92vw, 46dvh)", aspectRatio: "9 / 16" }}
-        controls
-        loop
-      />
+    <main className="flex flex-1 flex-col items-center justify-center gap-4 p-4">
+      <div className="overflow-hidden rounded-3xl">
+        <Player
+          component={Wrapped}
+          inputProps={data}
+          durationInFrames={getDuration(data)}
+          fps={FPS}
+          compositionWidth={WIDTH}
+          compositionHeight={HEIGHT}
+          style={{ width: "min(92vw, 46dvh)", aspectRatio: "9 / 16" }}
+          controls
+          autoPlay
+          loop
+        />
+      </div>
 
       <div className="flex w-full max-w-sm gap-3">
-        <button
-          type="button"
-          onClick={handleShare}
-          className="flex-1 cursor-pointer bg-[#FF5A36] px-5 py-3 text-center font-display text-lg font-bold text-[#0B0A12] transition hover:opacity-90"
-        >
-          {copied ? "Link copiat!" : "Share"}
-        </button>
-
-        <Link
-          href="/"
-          className="flex-1 border border-[#F5F1EA]/30 px-5 py-3 text-center font-display text-lg font-bold text-[#F5F1EA] transition hover:bg-[#F5F1EA]/10"
-        >
-          Înapoi la start
+        <Link href="/" className="btn-quiet">
+          La început
         </Link>
+        <button type="button" onClick={handleShare} className="flex-1 btn-main">
+          {copied ? "Link copiat!" : "Distribuie"}
+        </button>
       </div>
-    </div>
+    </main>
   );
 }

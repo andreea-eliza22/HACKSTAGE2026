@@ -2,6 +2,7 @@
 // Ceilalți importă funcțiile de aici; nimeni altcineva nu scrie fetch către serviciu.
 import exifr from "exifr";
 import { fallbackTexts } from "@/lib/fallbackTexts";
+import { findZone } from "@/lib/stats/zones";
 import * as mock from "@/mocks/api.mock";
 import type { MediaItem, MediaMatch, WrappedStats, WrappedTexts } from "@/types/wrapped";
 
@@ -12,6 +13,7 @@ export const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS !== "false";
 const MAX_FILES_PER_CALL = 20;
 // Un server gratuit care „doarme” poate avea nevoie de aproape un minut ca să pornească.
 const TIMEOUT_MS = 90_000;
+const TEXTS_TIMEOUT_MS = 12_000;
 
 const MESSAGES = {
   no_face: "Nu am găsit nicio față în poză. Încearcă într-un loc mai luminat.",
@@ -68,10 +70,18 @@ async function shrink(file: File, maxSide: number): Promise<Blob> {
   );
 }
 
-async function takenAt(file: File): Promise<string> {
-  const exif = await exifr.parse(file, ["DateTimeOriginal"]).catch(() => null);
+/** Ora și zona, din metadatele pozei. Se citesc în browser; coordonatele nu pleacă de pe telefon. */
+async function readPlace(file: File): Promise<Pick<MediaItem, "takenAt" | "stage">> {
+  const [exif, gps] = await Promise.all([
+    exifr.parse(file, ["DateTimeOriginal"]).catch(() => null),
+    exifr.gps(file).catch(() => null),
+  ]);
   const date = exif?.DateTimeOriginal;
-  return (date instanceof Date ? date : new Date(file.lastModified)).toISOString();
+  if (!(date instanceof Date)) return { takenAt: new Date(file.lastModified).toISOString() };
+  return {
+    takenAt: date.toISOString(),
+    stage: gps ? findZone({ lat: gps.latitude, lng: gps.longitude }) : undefined,
+  };
 }
 
 export type ArchiveInfo = { photos: number; videos: number; indexedFaces: number };
@@ -120,7 +130,7 @@ export async function classifyMedia(files: File[]): Promise<MediaItem[]> {
         kind: file.type.startsWith("video/") ? "video" : "photo",
         src: URL.createObjectURL(file),
         source: "personal",
-        takenAt: await takenAt(file),
+        ...(await readPlace(file)),
         category: "other",
       };
       return { file, item };
@@ -158,25 +168,25 @@ export async function classifyMedia(files: File[]): Promise<MediaItem[]> {
   return [...byId.values()].sort((a, b) => (a.takenAt ?? "").localeCompare(b.takenAt ?? ""));
 }
 
-/** Textele amuzante. Nu aruncă niciodată: ce lipsește din răspuns se completează din șabloane. */
+/** Textele amuzante, alese de modelul din Azure. Nu aruncă niciodată: ce lipsește alegem noi. */
 export async function generateTexts(stats: WrappedStats): Promise<WrappedTexts> {
   const fallback = fallbackTexts(stats);
   if (USE_MOCKS) return fallback;
   try {
-    const ai = await call<{
-      persona: WrappedTexts["persona"] | null;
-      captions: Record<string, string>;
-    }>("/texts", {
+    const res = await fetch("/api/texte", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(stats),
+      signal: AbortSignal.timeout(TEXTS_TIMEOUT_MS),
     });
+    if (!res.ok) throw new Error(`/api/texte: ${res.status}`);
+    const { reason, ...captions }: Record<string, string> = await res.json();
     return {
-      persona: ai.persona ?? fallback.persona,
-      captions: { ...fallback.captions, ...ai.captions },
+      persona: { ...fallback.persona, reason: reason ?? fallback.persona.reason },
+      captions: { ...fallback.captions, ...captions },
     };
   } catch (e) {
-    console.warn("/texts nu a răspuns, folosim șabloanele", e);
+    console.warn("Azure nu a răspuns, alegem noi textele", e);
     return fallback;
   }
 }

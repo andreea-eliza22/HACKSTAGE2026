@@ -1,10 +1,11 @@
 // Proprietar: P3. Compoziția principală: 1080 × 1920, 30 fps.
-import { TransitionSeries, linearTiming } from "@remotion/transitions";
-import { fade } from "@remotion/transitions/fade";
-import { slide } from "@remotion/transitions/slide";
-import { Fragment } from "react";
-import { AbsoluteFill } from "remotion";
-import type { WrappedData } from "@/types/wrapped";
+// Fundalul din puncte stă pe loc tot video-ul; slide-urile vin și pleacă peste el.
+import type { ComponentType } from "react";
+import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
+import { DotField, smooth } from "@/components/scena/DotField";
+import { COVER, LightBurst, REVEAL } from "./components/LightBurst";
+import type { SlideId, WrappedData, WrappedStats, ZoneStat } from "@/types/wrapped";
+import { useRatios } from "./layout";
 import { Intro } from "./slides/Intro";
 import { Found } from "./slides/Found";
 import { MainStage } from "./slides/MainStage";
@@ -12,65 +13,87 @@ import { FoodCourt } from "./slides/FoodCourt";
 import { Moments } from "./slides/Moments";
 import { Friends } from "./slides/Friends";
 import { Persona } from "./slides/Persona";
+import { Soundtrack } from "./slides/Soundtrack";
 import { Outro } from "./slides/Outro";
+import { INK } from "./theme";
 
 export const FPS = 30;
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
 
-const TRANSITION = 12;
+const PITCH = 27; // distanța dintre bulinele din fundal
+/** Cu câte secunde o iau înainte luminile într-o trecere: cam o tură întreagă, apoi merg iar încet. */
+const RUSH = 11;
 
-const ALL_SLIDES = [
-  { id: "intro", Slide: Intro, seconds: 3 },
-  { id: "found", Slide: Found, seconds: 4 },
-  { id: "mainStage", Slide: MainStage, seconds: 4 },
-  { id: "foodCourt", Slide: FoodCourt, seconds: 3.5 },
-  { id: "moments", Slide: Moments, seconds: 4 },
-  { id: "friends", Slide: Friends, seconds: 3.5 },
-  { id: "persona", Slide: Persona, seconds: 4 },
-  { id: "outro", Slide: Outro, seconds: 4 },
+type SlideDef = {
+  id: SlideId;
+  Slide: ComponentType<WrappedData>;
+  /** Cât se poate citi, fără timpul în care îl acoperă luminile. */
+  seconds: number;
+  /** Un slide fără date nu apare, în loc să arate zero. */
+  when?: (stats: WrappedStats) => boolean;
+};
+
+const hasZone = (kind: ZoneStat["kind"]) => (stats: WrappedStats) => stats.zones.some((zone) => zone.kind === kind);
+const hasArtist = (stats: WrappedStats) => !!stats.favoriteArtist;
+
+const ALL_SLIDES: SlideDef[] = [
+  { id: "intro", Slide: Intro, seconds: 2.3 },
+  { id: "found", Slide: Found, seconds: 3.6, when: (stats) => stats.archiveMatches > 0 },
+  { id: "mainStage", Slide: MainStage, seconds: 2.8, when: hasZone("stage") },
+  { id: "persona", Slide: Persona, seconds: 3.8, when: hasArtist },
+  { id: "moments", Slide: Moments, seconds: 3.4, when: hasArtist },
+  { id: "friends", Slide: Friends, seconds: 2.6, when: (stats) => stats.groupPhotos > 0 },
+  { id: "foodCourt", Slide: FoodCourt, seconds: 2.4, when: hasZone("food") },
+  { id: "soundtrack", Slide: Soundtrack, seconds: 2.8, when: hasArtist },
+  { id: "outro", Slide: Outro, seconds: 4.5 },
 ];
 
-function getActiveSlides(data: WrappedData) {
-  return ALL_SLIDES.filter(
-    (s) => s.id !== "found" || data.media.archive.length > 0
-  );
+/** Slide-urile care apar și când începe fiecare. Vin unul după altul, fără pauză. */
+function getTimeline(data: WrappedData) {
+  const active = ALL_SLIDES.filter(({ when }) => !when || when(data.stats));
+  let from = 0;
+  return active.map((s, i) => {
+    // Cât timp e acoperit de lumini, slide-ul nu se poate citi; primește timpul înapoi.
+    const hidden = (i > 0 ? REVEAL : 0) + (i < active.length - 1 ? COVER : 0);
+    const duration = Math.round(s.seconds * FPS) + hidden;
+    const slide = { ...s, from, duration };
+    from += duration;
+    return slide;
+  });
 }
 
-// Calculează durata exactă în funcție de câte slide-uri sunt active
 export function getDuration(data: WrappedData) {
-  const slides = getActiveSlides(data);
-  return (
-    slides.reduce((sum, s) => sum + Math.round(s.seconds * FPS), 0) -
-    TRANSITION * (slides.length - 1)
-  );
+  const last = getTimeline(data).at(-1)!;
+  return last.from + last.duration;
 }
 
-// Păstrăm și durata maximă pentru Remotion Studio
-export const DURATION =
-  ALL_SLIDES.reduce((sum, s) => sum + Math.round(s.seconds * FPS), 0) -
-  TRANSITION * (ALL_SLIDES.length - 1);
+/** Timpul luminilor, în secunde: curge normal pe slide-uri și fuge în treceri, fără salturi. */
+function getLightTime(frame: number, cuts: number[]) {
+  return cuts.reduce((t, cut) => t + RUSH * smooth((frame - cut + COVER) / (COVER + REVEAL)), frame / FPS);
+}
 
 export function Wrapped(data: WrappedData) {
-  const activeSlides = getActiveSlides(data);
+  const frame = useCurrentFrame();
+  // Slide-urile le folosesc mai târziu; cerute aici, pozele sunt deja încărcate când apar.
+  useRatios([...data.media.archive, ...data.media.personal].filter((m) => m.kind === "photo").map((m) => m.src));
+  const timeline = getTimeline(data);
+  const lightTime = getLightTime(frame, timeline.slice(1).map(({ from }) => from));
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#0B0A12" }}>
-      <TransitionSeries>
-        {activeSlides.map(({ id, Slide, seconds }, i) => (
-          <Fragment key={id}>
-            {i > 0 && (
-              <TransitionSeries.Transition
-                presentation={i % 2 === 1 ? slide({ direction: "from-right" }) : fade()}
-                timing={linearTiming({ durationInFrames: TRANSITION })}
-              />
-            )}
-            <TransitionSeries.Sequence durationInFrames={Math.round(seconds * FPS)}>
-              <Slide {...data} />
-            </TransitionSeries.Sequence>
-          </Fragment>
-        ))}
-      </TransitionSeries>
+    <AbsoluteFill style={{ isolation: "isolate", overflow: "hidden", background: INK.night, color: INK.paper }}>
+      <DotField t={lightTime} pitch={PITCH} light={0.75} />
+
+      {timeline.map(({ id, Slide, from, duration }) => (
+        <Sequence key={id} name={id} from={from} durationInFrames={duration}>
+          <Slide {...data} />
+        </Sequence>
+      ))}
+      {timeline.slice(1).map(({ id, from }) => (
+        <Sequence key={id} name="lumini" from={from - COVER} durationInFrames={COVER + REVEAL}>
+          <LightBurst t={lightTime} pitch={PITCH} />
+        </Sequence>
+      ))}
     </AbsoluteFill>
   );
 }

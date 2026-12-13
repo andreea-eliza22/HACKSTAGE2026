@@ -129,7 +129,8 @@ class FaceIndex:
     def save(self, path: Path = INDEX_FILE) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         meta = json.dumps({"refs": self.refs, "media": self.media}, ensure_ascii=False)
-        np.savez_compressed(path, vectors=self.vectors, meta=np.array(meta))
+        # Jumătate din precizie dă aceleași potriviri și un fișier de două ori mai mic.
+        np.savez_compressed(path, vectors=self.vectors.astype(np.float16), meta=np.array(meta))
 
     def count(self, kind: str) -> int:
         return sum(m["kind"] == kind for m in self.media.values())

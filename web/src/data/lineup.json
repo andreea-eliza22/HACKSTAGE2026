@@ -1,0 +1,98 @@
+[
+  {
+    "id": "artist-1",
+    "artist": "Nova Pulse",
+    "stage": "main",
+    "start": "2026-12-12T11:30:00+02:00",
+    "end": "2026-12-12T12:30:00+02:00",
+    "genre": "electronic",
+    "songs": [
+      { "title": "Midnight Signal", "year": 2024 }
+    ],
+    "clips": [
+      "https://iqluzofpzpnswyescdwh.supabase.co/storage/v1/object/public/archive/artists/v1.mp4"
+    ]
+  },
+  {
+    "id": "artist-2",
+    "artist": "Luna & The Echoes",
+    "stage": "main",
+    "start": "2026-12-12T14:30:00+02:00",
+    "end": "2026-12-12T15:30:00+02:00",
+    "genre": "indie",
+    "songs": [
+      { "title": "Neon Horizon", "year": 2023 }
+    ],
+    "clips": [
+      "https://iqluzofpzpnswyescdwh.supabase.co/storage/v1/object/public/archive/artists/v2.mp4"
+    ]
+  },
+  {
+    "id": "artist-3",
+    "artist": "Kairo Beats",
+    "stage": "chill",
+    "start": "2026-12-12T16:30:00+02:00",
+    "end": "2026-12-12T17:15:00+02:00",
+    "genre": "hip-hop",
+    "songs": [
+      { "title": "Afterglow", "year": 2025 }
+    ],
+    "clips": [
+      "https://iqluzofpzpnswyescdwh.supabase.co/storage/v1/object/public/archive/artists/v3.mp4"
+    ]
+  },
+  {
+    "id": "artist-4",
+    "artist": "Solaris",
+    "stage": "main",
+    "start": "2026-12-12T17:15:00+02:00",
+    "end": "2026-12-12T18:15:00+02:00",
+    "genre": "pop",
+    "songs": [
+      { "title": "Electric Summer", "year": 2024 }
+    ],
+    "clips": [
+      "https://iqluzofpzpnswyescdwh.supabase.co/storage/v1/object/public/archive/artists/v4.mp4"
+    ]
+  },
+  {
+    "id": "artist-7",
+    "artist": "Mira Volt",
+    "stage": "main",
+    "start": "2026-12-12T18:15:00+02:00",
+    "end": "2026-12-12T19:15:00+02:00",
+    "genre": "electronic",
+    "songs": [
+      { "title": "Golden Hour", "year": 2025 }
+    ],
+    "clips": []
+  },
+  {
+    "id": "artist-5",
+    "artist": "Velvet Static",
+    "stage": "main",
+    "start": "2026-12-12T19:15:00+02:00",
+    "end": "2026-12-12T20:15:00+02:00",
+    "genre": "rock",
+    "songs": [
+      { "title": "City Lights", "year": 2022 }
+    ],
+    "clips": [
+      "https://iqluzofpzpnswyescdwh.supabase.co/storage/v1/object/public/archive/artists/v5.mp4"
+    ]
+  },
+  {
+    "id": "artist-6",
+    "artist": "DJ Orbit",
+    "stage": "main",
+    "start": "2026-12-12T20:45:00+02:00",
+    "end": "2026-12-12T21:45:00+02:00",
+    "genre": "electronic",
+    "songs": [
+      { "title": "Last Dance", "year": 2025 }
+    ],
+    "clips": [
+      "https://iqluzofpzpnswyescdwh.supabase.co/storage/v1/object/public/archive/artists/v6.mp4"
+    ]
+  }
+]

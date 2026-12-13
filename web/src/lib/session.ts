@@ -1,46 +1,59 @@
-// Proprietar: P2. Starea dintre ecrane. Punct de plecare: extinde-l după nevoie.
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
+import { persist, createJSONStorage } from "zustand/middleware";
 import type { MediaItem, MediaMatch } from "@/types/wrapped";
 
-export type Session = {
+export interface UserSession {
   nickname: string;
-  consent: { faceSearch: boolean; personalMedia: boolean };
-  matches: MediaMatch[]; // ce a rămas bifat după selfie
-  favorites: string[]; // id-uri din lineup.json
-  personal: MediaItem[];
-};
+  consentFace: boolean;
+  consentData: boolean;
+  selfiePreviewUrl: string | null;
+  foundPhotos: MediaMatch[]; // ce a găsit căutarea după selfie
+  matchedPhotos: MediaMatch[]; // ce a confirmat omul; doar astea ajung în Wrapped
+  uploadedPhotos: MediaItem[];
+}
 
-export const emptySession: Session = {
-  nickname: "",
-  consent: { faceSearch: false, personalMedia: false },
-  matches: [],
-  favorites: [],
-  personal: [],
-};
-
-type SessionStore = Session & {
-  update: (patch: Partial<Session>) => void;
+interface SessionStore extends UserSession {
+  setNickname: (nickname: string) => void;
+  setConsent: (consentFace: boolean, consentData: boolean) => void;
+  setSelfieResult: (previewUrl: string, foundPhotos: MediaMatch[]) => void;
+  confirmPhotos: (photos: MediaMatch[]) => void;
+  setUploadedPhotos: (photos: MediaItem[]) => void;
   reset: () => void;
+}
+
+const initialState: UserSession = {
+  nickname: "",
+  consentFace: false,
+  consentData: false,
+  selfiePreviewUrl: null,
+  foundPhotos: [],
+  matchedPhotos: [],
+  uploadedPhotos: [],
 };
 
-export const useSession = create<SessionStore>()(
+export const useSessionStore = create<SessionStore>()(
   persist(
     (set) => ({
-      ...emptySession,
-      update: (patch) => set(patch),
-      reset: () => set(emptySession),
+      ...initialState,
+      setNickname: (nickname) => set({ nickname }),
+      setConsent: (consentFace, consentData) => set({ consentFace, consentData }),
+      setSelfieResult: (selfiePreviewUrl, foundPhotos) =>
+        set({ selfiePreviewUrl, foundPhotos, matchedPhotos: [] }),
+      confirmPhotos: (matchedPhotos) => set({ matchedPhotos }),
+      setUploadedPhotos: (uploadedPhotos) => set({ uploadedPhotos }),
+      reset: () => set(initialState),
     }),
     {
       name: "crowdr-session",
       storage: createJSONStorage(() => sessionStorage),
-      // `personal` nu se salvează: URL-urile blob: nu mai merg după reîncărcarea paginii.
-      partialize: ({ nickname, consent, matches, favorites }) => ({
+      // Selfie-ul și pozele proprii nu se salvează: URL-urile blob: nu mai merg după reîncărcare.
+      partialize: ({ nickname, consentFace, consentData, foundPhotos, matchedPhotos }) => ({
         nickname,
-        consent,
-        matches,
-        favorites,
+        consentFace,
+        consentData,
+        foundPhotos,
+        matchedPhotos,
       }),
-    },
-  ),
+    }
+  )
 );

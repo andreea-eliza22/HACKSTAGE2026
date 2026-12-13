@@ -6,7 +6,7 @@ app_port: 7860
 
 # Serviciul AI (P1)
 
-Găsește omul în arhivă după selfie, sortează pozele lui și scrie textele. Blocul de sus e pentru
+Găsește omul în arhivă după selfie și sortează pozele lui. Blocul de sus e pentru
 Hugging Face Spaces.
 
 | Rută | Intră | Iese |
@@ -15,6 +15,9 @@ Hugging Face Spaces.
 | `POST /match` | `file`: selfie | `{matches: MediaMatch[]}` |
 | `POST /classify` | `files`: până la 20 de poze | `{items: [{name, category, quality, faces}]}` |
 | `POST /texts` | `WrappedStats` | `{persona \| null, captions}` |
+
+`sure` e `false` la pozele cu scor între `MAYBE_THRESHOLD` și `MATCH_THRESHOLD`: site-ul întreabă
+„Ești tu?” și nu le bifează singur.
 
 La 422, `detail.code` e `no_face`, `multiple_faces` sau `bad_image`. Site-ul nu apelează rutele
 direct, ci prin `web/src/lib/api.ts`, care are și mesajele pentru om.
@@ -39,8 +42,9 @@ NEXT_PUBLIC_USE_MOCKS=false
 NEXT_PUBLIC_AI_URL=http://localhost:8000
 ```
 
-Cheia `ANTHROPIC_API_KEY` se pune în mediul terminalului sau ca secret pe server, niciodată în cod.
-Fără ea totul merge, dar textele vin din șabloane.
+**Nu folosim `ANTHROPIC_API_KEY`**, pentru că se plătește. Textele din Wrapped
+nu trec pe aici: le alege Azure OpenAI, din `web/app/api/texte/route.ts`. Pozele fără fețe primesc tema `other`. Dacă o adăugați vreodată,
+doar ca secret pe server, scrieți și în ecranul de acord că datele pleacă la Claude.
 
 ## Indexarea arhivei
 
@@ -50,8 +54,9 @@ După fiecare lot nou în `archive/metadata.json`:
 python scripts/build_index.py
 ```
 
-Indexează doar ce e nou (`--full` ia totul de la zero) și scrie `data/face_index.npz`. Fișierul
-conține amprentele fețelor, adică date biometrice: **nu ajunge în Git**, care e public.
+Indexează doar ce e nou (`--full` ia totul de la zero) și scrie `data/face_index.npz`, plus același
+index ca text, în `data/FACE_INDEX_URL.txt`. Conțin amprentele fețelor, adică date biometrice:
+**nu ajung în Git** și nu se trimit nimănui.
 
 ## Calibrarea pragului
 
@@ -60,13 +65,13 @@ python scripts/try_selfie.py selfie.jpg
 ```
 
 Arată scorul selfie-ului cu fiecare poză. Pune `MATCH_THRESHOLD` între cel mai mic scor corect și cel
-mai mare scor greșit; pornim de la 0,42. Fețele complet din profil nu se recunosc bine, deci arhiva
+mai mare scor greșit; pe arhiva noastră e 0,45. Pozele cu capul în jos
+strică potrivirile, deci se întorc înainte de încărcare. Fețele complet din profil nu se recunosc bine, deci arhiva
 are nevoie de poze în care oamenii se văd din față.
 
 ## Publicare
 
-1. Încarcă `data/face_index.npz` într-un bucket **privat** din Supabase și creează un link semnat.
-   Dă-i o valabilitate de cel puțin o săptămână: serviciul îl citește la fiecare pornire.
+1. Fă indexul, ca mai sus. `data/FACE_INDEX_URL.txt` e textul de pus în setările serviciului.
 2. Pe [Render](https://dashboard.render.com): **New → Web Service → Public Git Repository**, cu
    adresa repo-ului, apoi:
 
@@ -79,8 +84,8 @@ are nevoie de poze în care oamenii se văd din față.
    | Plan | Free |
    | Health Check Path | `/health` |
 
-3. Variabile de mediu: `ANTHROPIC_API_KEY` și `FACE_INDEX_URL` (linkul semnat).
-4. Verifică `/health`: `indexed_faces` mai mare ca 0 și `ai: true`.
+3. Variabile de mediu: `FACE_INDEX_URL` (tot textul din fișier) și `MATCH_THRESHOLD` = `0.45`.
+4. Verifică `/health`: `indexed_faces` mai mare ca 0.
 5. Pe Vercel: `NEXT_PUBLIC_AI_URL` = adresa serviciului, `NEXT_PUBLIC_USE_MOCKS` = `false`.
 
 **Înainte de demo:** planul gratuit oprește serviciul după 15 minute fără cereri și îi ia cam un
@@ -93,12 +98,11 @@ Planul gratuit are 512 MB de memorie și o zecime de procesor. Măsurat pe servi
 secunde pentru un selfie, 7 secunde pentru 5 poze, 22 de secunde pentru 15. Dacă e prea lent, planul
 următor costă 7 $ pe lună. Hugging Face Spaces are mai multe resurse, dar pentru Docker cere abonament PRO (9 $ pe lună).
 
-La un index nou: înlocuiește fișierul în bucket și repornește serviciul. Site-urile de pe
+La un index nou: înlocuiește valoarea `FACE_INDEX_URL` și salvează, ca să repornească serviciul. Site-urile de pe
 `*.vercel.app` și `localhost` au acces; pentru alt domeniu, setează `ALLOWED_ORIGIN_REGEX`.
 
 ## Confidențialitate
 
 - Selfie-ul și amprenta lui trăiesc doar în memorie, cât durează căutarea. Nu se salvează și nu se
   loghează.
-- Pozele în care apare o față, chiar și nesigură, se sortează local. La Claude ajung doar cele fără
-  fețe, micșorate, și statisticile, fără poreclă.
+- Pozele se sortează pe serverul nostru. Fără `ANTHROPIC_API_KEY`, nimic nu pleacă la Claude.
