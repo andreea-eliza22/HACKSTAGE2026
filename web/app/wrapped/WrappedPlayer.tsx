@@ -100,7 +100,7 @@ export function WrappedPlayer() {
           fps={FPS}
           compositionWidth={WIDTH}
           compositionHeight={HEIGHT}
-          style={{ width: "min(92vw, 46dvh)", aspectRatio: "9 / 16" }}
+          style={{ width: "min(92vw, 43dvh)", aspectRatio: "9 / 16" }}
           controls
           autoPlay
           loop
@@ -115,6 +115,8 @@ export function WrappedPlayer() {
           {copied ? "Link copiat!" : "Distribuie"}
         </button>
       </div>
+      {/* Cerut de regulament, Art. 9.2. Stă pe pagină, nu în video. */}
+      <p className="text-sm text-hartie/70">Făcut cu AI</p>
     </main>
   );
 }
