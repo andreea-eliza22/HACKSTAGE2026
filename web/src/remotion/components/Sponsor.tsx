@@ -1,15 +1,22 @@
-// Brandul care susține video-ul, scris discret sus, pe toate slide-urile. „Mascan” e inventat, pentru demo.
+// Brandul care susține slide-ul, scris discret sus sau jos. Toate trei sunt inventate, pentru demo.
 import { body, display } from "../fonts";
 import { INK } from "../theme";
 
-const BRAND = "Mascan";
+const BRANDS = {
+  mascan: { name: "Mascan", edge: "top", ink: INK.green },
+  burgr: { name: "BurgrWarrior", edge: "bottom", ink: INK.gold },
+  boxa: { name: "BoxaNova", edge: "top", ink: INK.magenta },
+} as const;
 
-export function Sponsor() {
+export type SponsorId = keyof typeof BRANDS;
+
+export function Sponsor({ id }: { id: SponsorId }) {
+  const { name, edge, ink } = BRANDS[id];
   return (
     <div
       style={{
         position: "absolute",
-        top: 72,
+        [edge]: 72,
         left: 0,
         width: "100%",
         display: "flex",
@@ -21,8 +28,8 @@ export function Sponsor() {
       }}
     >
       <span style={{ fontFamily: body, fontWeight: 700, fontSize: 32 }}>Partener</span>
-      <span style={{ width: 14, height: 14, borderRadius: "50%", background: INK.green }} />
-      <span style={{ fontFamily: display, fontSize: 54, lineHeight: 1.26, letterSpacing: 3, textTransform: "uppercase" }}>{BRAND}</span>
+      <span style={{ width: 14, height: 14, borderRadius: "50%", background: ink }} />
+      <span style={{ fontFamily: display, fontSize: 54, lineHeight: 1.26, letterSpacing: 3, textTransform: "uppercase" }}>{name}</span>
     </div>
   );
 }
