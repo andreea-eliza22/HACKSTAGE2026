@@ -106,7 +106,7 @@ Pozele cu `quality` sub aproximativ 0.3 sunt neclare: marchează-le.
 3. Pagina `/wrapped`: `computeStats(session, track)` → `generateTexts(stats)` →
    `assemble(session, stats, texts)` → Player. Fără sesiune, arată datele de probă („Alex”).
 4. Un slide fără date nu apare. Nu scriem niciodată „0 minute” și nu inventăm cifre.
-5. Pe slide-urile cu zone, `Source` scrie de unde sunt datele: simulate sau din locația omului. Pe ultimul: „made with AI” (cerut de regulament, Art. 9.2).
+5. Pe slide-urile cu zone, `Source` scrie de unde sunt datele: simulate sau din locația omului. „Făcut cu AI” (cerut de regulament, Art. 9.2) e pe pagină, sub video.
 
 ---
 

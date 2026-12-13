@@ -21,7 +21,7 @@ export function Example() {
           loop
         />
       </div>
-      <figcaption className="pt-3 text-center font-semibold">Exemplu, cu date de probă</figcaption>
+      <figcaption className="pt-3 text-center font-semibold">Exemplu, cu date de probă · Făcut cu AI</figcaption>
     </figure>
   );
 }

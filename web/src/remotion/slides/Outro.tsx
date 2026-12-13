@@ -13,7 +13,8 @@ function formatMeters(meters: number) {
 }
 
 export function Outro({ user, stats, texts }: WrappedData) {
-  const walked = stats.metersWalked ?? 0;
+  // Distanța din traseul de probă nu e a omului, deci nu o arătăm.
+  const walked = stats.simulated ? 0 : (stats.metersWalked ?? 0);
   const summary = [
     stats.archiveMatches > 0 && cu(stats.archiveMatches, "apariție în arhivă", "apariții în arhivă"),
     stats.setsAttended.length > 0 && cu(stats.setsAttended.length, "concert", "concerte"),
@@ -34,7 +35,7 @@ export function Outro({ user, stats, texts }: WrappedData) {
         ))}
       </div>
       <Note delay={64} size={34} style={{ marginTop: 70 }}>
-        {stats.simulated ? "Date de locație simulate · " : ""}CROWDR · Made with AI
+        CROWDR
       </Note>
     </Slide>
   );
