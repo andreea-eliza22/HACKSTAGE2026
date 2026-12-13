@@ -171,7 +171,13 @@ a fost cineva și când.
 - `/organizatori` e panoul cu parolă (`ORGANIZER_PASSWORD`). Citește baza de date la 3 secunde.
 - Baza de date e Postgres (`DATABASE_URL`). Tabelele și participanții DEMO se fac singure la prima
   cerere, din `web/src/lib/server/db.ts`.
-- Ajung acolo doar pașii și minutele celor care au pornit 
+- Ajung acolo doar pașii și minutele celor care au pornit „Pentru organizatori” pe ecranul de acord:
+  fără nume, poze sau coordonate. Sub 10 oameni, panoul nu arată numărul exact.
+- Fără locație înregistrată, minutele vin din traseul de probă și se salvează ca DEMO.
+
+---
+
+## Git, pe scurt
 
 Salvezi munca la fiecare 30–60 de minute:
 
