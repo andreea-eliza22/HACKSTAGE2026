@@ -21,6 +21,7 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2. Fiecare completează partea lui 
 | Textele din Wrapped (`web/src/lib/textTemplates.ts`) | șabloane scrise cu Claude Code; dintre cele adevărate pentru om alege gpt-4.1-mini, iar dacă nu răspunde, aplicația |
 | Aspectul aplicației, ecranul de confirmare a pozelor, calculul artistului preferat și slide-ul Soundtrack | generate cu Claude Code, după alegerile echipei |
 | Date, statistici, onboarding (P2) | _de completat_ |
+| Panoul organizatorilor, baza de date și pagina `/descopera` | generate cu Claude Code, după planul echipei |
 | Slide-urile și integrarea (P3) | _de completat_ |
 
 ## Biblioteci și modele
@@ -30,6 +31,7 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2. Fiecare completează partea lui 
 | Next.js, React, Tailwind CSS, Zustand, Turf.js, exifr | MIT |
 | Remotion | [licența Remotion](https://remotion.dev/license), gratuită pentru echipe mici |
 | OpenCV | Apache-2.0 |
+| postgres (Postgres.js) | Unlicense |
 | FastAPI, Anthropic SDK pentru Python | MIT |
 | NumPy, Uvicorn | BSD-3-Clause |
 | YuNet, detectarea fețelor (`opencv_zoo`) | MIT |
@@ -42,6 +44,7 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2. Fiecare completează partea lui 
 |---|---|
 | Arhiva de poze și clipuri | _de completat de P2: cine a făcut-o și cine apare în ea, cu acordul fiecăruia_ |
 | Traseele GPS | `tracks/demo-*.json` sunt simulate și etichetate „date simulate”; cele de la `/live` sunt înregistrate de echipă la eveniment |
+| Cei 2.000 de participanți din panoul organizatorilor | inventați de codul nostru și marcați DEMO; Wrapped-urile reale se numără separat |
 | Desenul hărții (`event-map.webp`) | _de completat de P1: cu ce a fost făcut_ |
 | Coordonatele hărții și ale zonelor | așezate după conturul clădirii din OpenStreetMap, © OpenStreetMap contributors, ODbL |
 | Muzica | _de completat de P3: piesa, autorul, licența_ |

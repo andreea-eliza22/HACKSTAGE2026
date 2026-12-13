@@ -165,7 +165,13 @@ a fost cineva și când.
 
 ---
 
-## Git, pe scurt
+## Organizatorii și pagina de prezentare
+
+- `/descopera` continuă site-ul Beach, Please!: un exemplu de Wrapped, apoi codul QR pentru telefon.
+- `/organizatori` e panoul cu parolă (`ORGANIZER_PASSWORD`). Citește baza de date la 3 secunde.
+- Baza de date e Postgres (`DATABASE_URL`). Tabelele și participanții DEMO se fac singure la prima
+  cerere, din `web/src/lib/server/db.ts`.
+- Ajung acolo doar pașii și minutele celor care au pornit 
 
 Salvezi munca la fiecare 30–60 de minute:
 
