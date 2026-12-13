@@ -35,7 +35,7 @@
     "end": "2026-12-12T17:15:00+02:00",
     "genre": "hip-hop",
     "songs": [
-      { "title": "Afterglow", "year": 2025 }
+      { "title": "Second Wind", "year": 2025 }
     ],
     "clips": [
       "https://iqluzofpzpnswyescdwh.supabase.co/storage/v1/object/public/archive/artists/v3.mp4"

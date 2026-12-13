@@ -1,12 +1,13 @@
 # Ce am folosit
 
-Cerut de regulamentul HACKSTAGE 2026, Art. 5.2. Fiecare completează partea lui pe măsură ce lucrează.
+Cerut de regulamentul HACKSTAGE 2026, Art. 5.2.
 
 ## Unelte AI
 
 | Unealtă | La ce |
 |---|---|
 | Claude Code (Anthropic) | scrierea codului, vezi mai jos |
+| Alte unelte AI | codul lui P2 și P3, îmbunătățirea desenului hărții |
 | YuNet și SFace, rulate pe serverul nostru | în aplicație: găsirea omului în arhivă după selfie |
 | gpt-4.1-mini, prin Azure OpenAI | în aplicație: alege, dintre șabloanele noastre, textele care se leagă cel mai bine pentru om. Pentru texte primește doar statistici. Tot el alege tema (scenă, mâncare sau altceva) pozelor încărcate în care nu am găsit nicio față: le primește micșorate la 512 px, fără nume și fără metadate |
 
@@ -14,15 +15,15 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2. Fiecare completează partea lui 
 
 | Parte | Cum |
 |---|---|
-| Ideea și planul tehnic | _de completat_ |
+| Ideea și planul tehnic | ideea e a echipei; documentul cu planul a fost scris cu ajutorul unui AI |
 | Planul actualizat (confirmarea pozelor, artistul calculat din timp, Soundtrack) | document al echipei; implementat cu Claude Code |
 | Scheletul proiectului, datele și imaginile de probă, documentația | generate cu Claude Code, după planul echipei |
 | `ai-service/`, `web/src/lib/api.ts`, instalarea pe telefon și înregistrarea traseului (P1) | generate cu Claude Code, după planul echipei |
 | Textele din Wrapped (`web/src/lib/textTemplates.ts`) | șabloane scrise cu Claude Code; dintre cele adevărate pentru om alege gpt-4.1-mini, iar dacă nu răspunde, aplicația |
 | Aspectul aplicației, ecranul de confirmare a pozelor, calculul artistului preferat și slide-ul Soundtrack | generate cu Claude Code, după alegerile echipei |
-| Date, statistici, onboarding (P2) | _de completat_ |
+| Date, statistici, onboarding (P2) | cod scris cu ajutorul unui asistent AI, altul decât Claude Code |
 | Panoul organizatorilor, baza de date și pagina `/descopera` | generate cu Claude Code, după planul echipei |
-| Slide-urile și integrarea (P3) | _de completat_ |
+| Slide-urile, integrarea și pagina `/crowdr` (P3) | cod scris cu ajutorul unui asistent AI, altul decât Claude Code |
 
 ## Biblioteci și modele
 
@@ -43,9 +44,12 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2. Fiecare completează partea lui 
 
 | Ce | De unde |
 |---|---|
-| Arhiva de poze și clipuri | _de completat de P2: cine a făcut-o și cine apare în ea, cu acordul fiecăruia_ |
+| Pozele din arhivă | poze mai vechi ale echipei, dinainte de eveniment; cei care apar și-au dat acordul. Orele și zonele lor sunt puse de noi, ca să se potrivească în programul de probă |
+| Clipurile de la concerte | filmate de echipă |
+| Programul, artiștii și piesele | inventate pentru demo |
+| Pozele de probă din `/crowdr` | [Lorem Picsum](https://picsum.photos) |
 | Traseele GPS | `tracks/demo-*.json` sunt simulate și etichetate „date simulate”; cele de la `/live` sunt înregistrate de echipă la eveniment |
 | Cei 2.000 de participanți din panoul organizatorilor | inventați de codul nostru și marcați DEMO; Wrapped-urile reale se numără separat |
-| Desenul hărții (`event-map.webp`) | _de completat de P1: cu ce a fost făcut_ |
+| Desenul hărții (`event-map.webp`) | schițat de P1 și îmbunătățit cu AI |
 | Coordonatele hărții și ale zonelor | așezate după conturul clădirii din OpenStreetMap, © OpenStreetMap contributors, ODbL |
-| Muzica | _de completat de P3: piesa, autorul, licența_ |
+| Muzica | video-ul nu are muzică |
