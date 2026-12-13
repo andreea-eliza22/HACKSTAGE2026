@@ -23,7 +23,7 @@ const MOCK_MATCHES: MockMatch[] = [
   { id: "m6", url: "https://picsum.photos/seed/bp6/600/800", stage: "Main Stage", day: "Ziua 4", confidence: "strong" },
 ];
 
-export default function AfterglowPage() {
+export default function CrowdrPage() {
   const router = useRouter();
   const [step, setStep] = useState<Step>("app-home");
 
@@ -91,7 +91,7 @@ export default function AfterglowPage() {
               NOU ÎN APLICAȚIE
             </p>
             <h1 className="font-display mt-2 text-4xl leading-none uppercase">
-              AFTERGLOW-UL TĂU E GATA
+              CROWDR-UL TĂU E GATA
             </h1>
             <p className="mt-3 text-sm text-white/66">
               Vezi pozele în care te-au prins fotografii oficiali, artistul tău #1 și
@@ -101,7 +101,7 @@ export default function AfterglowPage() {
               onClick={() => setStep("consent")}
               className="mt-6 w-full rounded-full bg-[#00FF00] py-3.5 text-sm font-bold text-[#050505] transition active:scale-95"
             >
-              Deschide AFTERGLOW
+              Deschide CROWDR
             </button>
           </div>
 
@@ -136,7 +136,7 @@ export default function AfterglowPage() {
           <p className="text-xs tracking-widest text-[#00FF00] uppercase">PASUL 1 DIN 3</p>
           <h1 className="font-display mt-2 text-4xl uppercase">TU DECIZI CE FOLOSIM</h1>
           <p className="mt-2 text-sm text-white/66">
-            Alege ce date putem folosi pentru AFTERGLOW-ul tău. Selfie-ul nu se păstrează.
+            Alege ce date putem folosi pentru CROWDR-ul tău. Selfie-ul nu se păstrează.
           </p>
 
           <div className="mt-6 flex flex-col gap-4">
@@ -256,7 +256,7 @@ export default function AfterglowPage() {
           TE-AM GĂSIT ÎN {selectedIds.length} POZE
         </h1>
         <p className="mt-1 text-sm text-white/66">
-          Debifează orice poză în care nu ești tu sau nu o vrei în AFTERGLOW.
+          Debifează orice poză în care nu ești tu sau nu o vrei în CROWDR.
         </p>
 
         <div className="mt-5 grid grid-cols-2 gap-3">
@@ -306,7 +306,7 @@ export default function AfterglowPage() {
         onClick={() => router.push("/wrapped")}
         className="mt-5 w-full rounded-full bg-[#00FF00] py-3.5 text-sm font-bold text-[#050505] transition disabled:cursor-not-allowed disabled:opacity-35"
       >
-        Generează AFTERGLOW
+        Generează CROWDR
       </button>
     </div>
   );

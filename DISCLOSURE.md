@@ -23,7 +23,7 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2.
 | Aspectul aplicației, ecranul de confirmare a pozelor, calculul artistului preferat și slide-ul Soundtrack | generate cu Claude Code, după alegerile echipei |
 | Date, statistici, onboarding (P2) | cod scris cu ajutorul unui asistent AI, altul decât Claude Code |
 | Panoul organizatorilor, baza de date și pagina `/descopera` | generate cu Claude Code, după planul echipei |
-| Slide-urile, integrarea și pagina `/afterglow` (P3) | cod scris cu ajutorul unui asistent AI, altul decât Claude Code |
+| Slide-urile, integrarea și pagina `/crowdr` (P3) | cod scris cu ajutorul unui asistent AI, altul decât Claude Code |
 
 ## Biblioteci și modele
 
@@ -47,7 +47,7 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2.
 | Pozele din arhivă | poze mai vechi ale echipei, dinainte de eveniment; cei care apar și-au dat acordul. Orele și zonele lor sunt puse de noi, ca să se potrivească în programul de probă |
 | Clipurile de la concerte | filmate de echipă |
 | Programul, artiștii și piesele | inventate pentru demo |
-| Pozele de probă din `/afterglow` | [Lorem Picsum](https://picsum.photos) |
+| Pozele de probă din `/crowdr` | [Lorem Picsum](https://picsum.photos) |
 | Traseele GPS | `tracks/demo-*.json` sunt simulate și etichetate „date simulate”; cele de la `/live` sunt înregistrate de echipă la eveniment |
 | Cei 2.000 de participanți din panoul organizatorilor | inventați de codul nostru și marcați DEMO; Wrapped-urile reale se numără separat |
 | Desenul hărții (`event-map.webp`) | schițat de P1 și îmbunătățit cu AI |
