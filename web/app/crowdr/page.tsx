@@ -98,7 +98,7 @@ export default function CrowdrPage() {
               momentele tale de la festival.
             </p>
             <button
-              onClick={() => setStep("consent")}
+              onClick={() => router.push("/")}
               className="mt-6 w-full rounded-full bg-[#00FF00] py-3.5 text-sm font-bold text-[#050505] transition active:scale-95"
             >
               Deschide CROWDR
