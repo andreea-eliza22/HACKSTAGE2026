@@ -73,6 +73,14 @@ body {
   }
 }
 
+/* Contorul organizatorilor, când apare un Wrapped nou. */
+@keyframes flash {
+  from {
+    color: var(--color-hartie);
+    text-shadow: 0 0 3rem var(--color-verde);
+  }
+}
+
 @keyframes turn {
   to {
     transform: rotate(1turn);

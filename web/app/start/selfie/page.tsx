@@ -5,6 +5,7 @@ import { useState } from "react";
 import { DotSymbol } from "@/components/scena/DotSymbol";
 import { StepScreen } from "@/components/StepScreen";
 import { ApiError, matchSelfie } from "@/lib/api";
+import { logEvent } from "@/lib/events";
 import { cu } from "@/lib/fallbackTexts";
 import { useSessionStore } from "@/lib/session";
 
@@ -29,6 +30,7 @@ export default function SelfiePage() {
     try {
       const matches = await matchSelfie(file);
       setSelfieResult(url, matches);
+      logEvent("selfie");
     } catch (err) {
       setSelfieResult(url, []); // altfel rămân pozele găsite la selfie-ul dinainte
       setError(

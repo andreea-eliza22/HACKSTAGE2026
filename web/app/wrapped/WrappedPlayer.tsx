@@ -9,6 +9,7 @@ import { mockWrapped } from "@/mocks/wrapped.mock";
 import { useSessionStore } from "@/lib/session";
 import { computeStats } from "@/lib/stats";
 import { generateTexts } from "@/lib/api";
+import { logEvent } from "@/lib/events";
 import { assemble } from "@/lib/assemble";
 import { useTrack } from "@/lib/track";
 import { FPS, getDuration, HEIGHT, WIDTH, Wrapped } from "@/remotion/Wrapped";
@@ -33,6 +34,7 @@ export function WrappedPlayer() {
       const texts = await generateTexts(stats);
       if (!cancelled) {
         setData(assemble(session, stats, texts));
+        logEvent("wrapped", stats);
       }
     }
 
@@ -54,6 +56,7 @@ export function WrappedPlayer() {
     if (navigator.share) {
       try {
         await navigator.share(shareData);
+        logEvent("shared");
         return;
       } catch {
         // Utilizatorul a închis fereastra de share
@@ -61,6 +64,7 @@ export function WrappedPlayer() {
     }
 
     await navigator.clipboard.writeText(window.location.origin);
+    logEvent("shared");
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
