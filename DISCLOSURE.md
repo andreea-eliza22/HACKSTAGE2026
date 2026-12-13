@@ -7,7 +7,8 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2.
 | Unealtă | La ce |
 |---|---|
 | Claude Code (Anthropic) | scrierea codului, vezi mai jos |
-| Alte unelte AI | codul lui P2 și P3, îmbunătățirea desenului hărții |
+| Gemini (Google) | codul lui P2 și P3 |
+| Alte unelte AI | documentul cu planul, îmbunătățirea desenului hărții |
 | YuNet și SFace, rulate pe serverul nostru | în aplicație: găsirea omului în arhivă după selfie |
 | gpt-4.1-mini, prin Azure OpenAI | în aplicație: alege, dintre șabloanele noastre, textele care se leagă cel mai bine pentru om. Pentru texte primește doar statistici. Tot el alege tema (scenă, mâncare sau altceva) pozelor încărcate în care nu am găsit nicio față: le primește micșorate la 512 px, fără nume și fără metadate |
 
@@ -21,9 +22,9 @@ Cerut de regulamentul HACKSTAGE 2026, Art. 5.2.
 | `ai-service/`, `web/src/lib/api.ts`, instalarea pe telefon și înregistrarea traseului (P1) | generate cu Claude Code, după planul echipei |
 | Textele din Wrapped (`web/src/lib/textTemplates.ts`) | șabloane scrise cu Claude Code; dintre cele adevărate pentru om alege gpt-4.1-mini, iar dacă nu răspunde, aplicația |
 | Aspectul aplicației, ecranul de confirmare a pozelor, calculul artistului preferat și slide-ul Soundtrack | generate cu Claude Code, după alegerile echipei |
-| Date, statistici, onboarding (P2) | cod scris cu ajutorul unui asistent AI, altul decât Claude Code |
+| Date, statistici, onboarding (P2) | cod scris cu ajutorul lui Gemini |
 | Panoul organizatorilor, baza de date și pagina `/descopera` | generate cu Claude Code, după planul echipei |
-| Slide-urile, integrarea și pagina `/crowdr` (P3) | cod scris cu ajutorul unui asistent AI, altul decât Claude Code |
+| Slide-urile, integrarea și pagina `/crowdr` (P3) | cod scris cu ajutorul lui Gemini |
 
 ## Biblioteci și modele
 
